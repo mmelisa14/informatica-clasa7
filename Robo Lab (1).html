@@ -1,0 +1,1033 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Robo Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: bancul de lucru al lui Robi. Carduri autocolante cu umbră tare pe hârtie milimetrică, robotul-mascotă ghidează lecția. */
+:root{
+  --bg:#e9f1f7; --surface:#ffffff; --ink:#14213d; --muted:#4a5a78; --line:#14213d; --soft:#d8e5ef; --grid:rgba(20,33,61,.08);
+  --accent:#ff6b2c; --accent-ink:#b8420d; --teal:#0aa294; --teal-ink:#066e64; --sun:#ffc533; --good:#1c9a55; --bad:#d63a4f;
+  --shadow:#14213d; --screen:#14213d; --on-fill:#14213d;
+  --f-display:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1626; --surface:#17233a; --ink:#e8f0fb; --muted:#a3b3cf; --line:#5d78a8; --soft:#22324f; --grid:rgba(232,240,251,.07);
+  --accent:#ff8247; --accent-ink:#ff9a6b; --teal:#2fd0c0; --teal-ink:#5fe0d2; --sun:#ffd04f; --good:#43c97f; --bad:#ff6b80;
+  --shadow:#050a14; --screen:#0a1020; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1626; --surface:#17233a; --ink:#e8f0fb; --muted:#a3b3cf; --line:#5d78a8; --soft:#22324f; --grid:rgba(232,240,251,.07);
+  --accent:#ff8247; --accent-ink:#ff9a6b; --teal:#2fd0c0; --teal-ink:#5fe0d2; --sun:#ffd04f; --good:#43c97f; --bad:#ff6b80;
+  --shadow:#050a14; --screen:#0a1020; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--f-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6.4vw,3.7rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.65rem,4.4vw,2.4rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600;margin-bottom:.4rem}
+p{margin:.6rem 0}
+.lead{font-size:1.2rem;max-width:62ch}
+.eyebrow{font:700 .78rem/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 .6rem}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+.navin{display:flex;align-items:center;gap:.8rem;padding-block:.5rem}
+.brand{display:flex;align-items:center;gap:.4rem;font:700 1.15rem var(--f-display);color:var(--ink);text-decoration:none;flex:none}
+.mini{width:30px;height:33px;flex:none}
+#chips{display:flex;gap:.35rem;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips a{flex:none;font:600 .9rem var(--f-display);color:var(--ink);text-decoration:none;padding:.3rem .7rem;border-radius:99px;border:2px solid transparent}
+#chips a:hover{border-color:var(--line)}
+#chips a.on{background:var(--sun);color:var(--on-fill);border-color:var(--line)}
+.prog{height:5px;background:var(--soft)}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+
+/* controls */
+.btn{font:600 1rem var(--f-display);background:var(--accent);color:var(--on-fill);border:2px solid var(--line);border-radius:12px;padding:.5rem 1rem;box-shadow:3px 3px 0 var(--shadow);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn.alt{background:var(--surface);color:var(--ink)}
+.btn.teal{background:var(--teal)}
+.btn.sm{padding:.3rem .7rem;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.tab{font:600 .98rem var(--f-display);background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--sun);color:var(--on-fill);box-shadow:2px 2px 0 var(--shadow)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.5rem .7rem;width:100%}
+textarea{min-height:150px;resize:vertical}
+label{display:block;font-weight:700;margin:.5rem 0 .1rem}
+
+/* surfaces */
+.hero{background-color:var(--soft);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:2px solid var(--line);padding-block:2.5rem 3rem}
+.herogrid{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:center}
+.herogrid>*{min-width:0}
+.robotbox{position:relative;max-width:300px;margin-inline:auto;width:100%}
+.robotbox svg{width:100%;height:auto;display:block;filter:drop-shadow(6px 6px 0 var(--shadow))}
+.bubble{position:absolute;left:-4%;top:-2%;max-width:62%;background:var(--surface);border:2px solid var(--line);border-radius:16px 16px 16px 4px;padding:.4rem .7rem;font:600 .9rem/1.3 var(--f-display);box-shadow:3px 3px 0 var(--shadow)}
+.sec{padding-block:3rem 1rem;scroll-margin-top:70px}
+.sec>.wrap>h2{margin-bottom:.6rem}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:1.1rem 1.2rem;box-shadow:5px 5px 0 var(--shadow);margin:1rem 0}
+.tile{background:var(--soft);border-radius:12px;padding:.7rem .9rem}
+.tile b{display:block;font:600 .8rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid>*,.split>*{min-width:0}
+.split{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.note{border-left:6px solid var(--sun);background:var(--soft);padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:1rem 0}
+.scroll{overflow-x:auto}
+.tbl{border-collapse:collapse;width:100%;min-width:600px;font-size:.98rem}
+.tbl th,.tbl td{border:2px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+.tbl th{background:var(--soft);font-family:var(--f-display);font-weight:600}
+.pill{display:inline-block;font:600 .78rem var(--f-display);padding:.1rem .6rem;border-radius:99px;border:2px solid var(--line);background:var(--sun);color:var(--on-fill)}
+.pill.t{background:var(--teal)}.pill.o{background:var(--accent)}
+
+/* nested AI/ML/DL */
+.nb{border:2px solid var(--line);border-radius:20px;padding:.6rem .8rem .8rem;cursor:pointer}
+.nb>b{display:block;font:600 1.05rem var(--f-display);margin-bottom:.4rem;pointer-events:none}
+.nb.a{background:color-mix(in srgb,var(--sun) 38%,var(--surface))}
+.nb.m{background:color-mix(in srgb,var(--teal) 32%,var(--surface))}
+.nb.d{background:color-mix(in srgb,var(--accent) 38%,var(--surface))}
+.nb.on{box-shadow:0 0 0 4px var(--ink)}
+.nb.d{padding-bottom:.5rem}
+
+/* timeline */
+.tl{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem .3rem 1rem}
+.tl>article{flex:0 0 min(78%,235px);scroll-snap-align:start;min-width:0}
+.yr{font:700 1.9rem var(--f-display);color:var(--accent-ink);line-height:1}
+
+/* bars */
+.bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr 3.2rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.95rem}
+.bar>span:last-child{font-family:var(--f-mono);text-align:right}
+.track{height:18px;border-radius:99px;background:var(--soft);border:2px solid var(--line);overflow:hidden}
+.fill{height:100%;background:var(--teal);transition:width .25s}
+.fill.o{background:var(--accent)}.fill.s{background:var(--sun)}
+.bar.win .fill{background:var(--good)}
+.bar.win{font-weight:800}
+
+/* svg charts */
+.chart{width:100%;height:auto;display:block;max-width:520px}
+.chart text{fill:var(--ink);font-family:var(--f-body)}
+.wide{max-width:640px}
+
+/* pixels */
+.px{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:340px;border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--surface)}
+.px button{aspect-ratio:1;border:0;border-radius:4px;font:500 .62rem var(--f-mono);cursor:pointer;padding:0;min-width:0}
+
+/* vacuum room */
+.room{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;max-width:560px;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+.cell{aspect-ratio:1;border-radius:3px;background:var(--soft)}
+.cell.w{background:var(--ink)}
+.cell.c{background:color-mix(in srgb,var(--teal) 55%,var(--surface))}
+.cell.r{background:var(--accent);border-radius:50%;outline:2px solid var(--line);outline-offset:-2px}
+
+/* split bar */
+.sp{display:flex;height:40px;border:2px solid var(--line);border-radius:10px;overflow:hidden;font:600 .88rem var(--f-display);margin:.8rem 0}
+.sp div{display:flex;align-items:center;justify-content:center;color:var(--on-fill);min-width:0;padding-inline:.3rem}
+
+/* loop steps */
+.loop{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.loop .arrow{font:700 1.2rem var(--f-display);color:var(--muted)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:.5rem;height:290px;overflow-y:auto;padding:.8rem;background:var(--soft);border-radius:14px}
+.msg{max-width:88%;padding:.45rem .8rem;border-radius:14px 14px 14px 4px;border:2px solid var(--line);background:var(--surface);overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--sun);color:var(--on-fill);border-radius:14px 14px 4px 14px}
+.msg small{display:block;color:var(--muted);font-size:.78rem}
+.me small{color:var(--on-fill)}
+pre{background:var(--screen);color:#d9f7f2;border-radius:12px;padding:.9rem 1rem;overflow-x:auto;font:500 .88rem/1.55 var(--f-mono);margin:.6rem 0}
+.chain{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+.chain span{background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:.15rem .6rem;font-family:var(--f-mono);font-size:.9rem}
+
+/* quiz */
+.opt{display:block;width:100%;text-align:left;font:600 1rem var(--f-body);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem;margin:.4rem 0;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt.ok{background:var(--good);color:#fff;border-color:var(--line)}
+.opt.no{background:var(--bad);color:#fff}
+.score{font:700 1.2rem var(--f-display);margin-top:1rem}
+
+footer{padding-block:2.5rem 3rem;color:var(--muted);font-size:.95rem}
+
+/* robot eyes */
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.ant{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-in-out infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye,.ant{animation:none}.fill,.btn{transition:none}}
+@media (max-width:520px){.bar{grid-template-columns:84px 1fr 2.8rem;font-size:.88rem}.bubble{position:static;max-width:none;margin-bottom:.8rem;border-radius:16px}.card{padding:.9rem}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="robi" viewBox="0 0 200 220">
+    <line x1="100" y1="14" x2="100" y2="42" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+    <circle class="ant" cx="100" cy="13" r="9" fill="var(--accent)" stroke="var(--line)" stroke-width="4"/>
+    <rect x="26" y="72" width="18" height="34" rx="7" fill="var(--teal)" stroke="var(--line)" stroke-width="4"/>
+    <rect x="156" y="72" width="18" height="34" rx="7" fill="var(--teal)" stroke="var(--line)" stroke-width="4"/>
+    <rect x="40" y="40" width="120" height="96" rx="28" fill="var(--sun)" stroke="var(--line)" stroke-width="5"/>
+    <rect x="56" y="56" width="88" height="56" rx="18" fill="var(--screen)"/>
+    <ellipse class="eye" cx="80" cy="80" rx="8" ry="11" fill="#5ff0e0"/>
+    <ellipse class="eye" cx="120" cy="80" rx="8" ry="11" fill="#5ff0e0"/>
+    <path d="M84 98 Q100 109 116 98" fill="none" stroke="#5ff0e0" stroke-width="5" stroke-linecap="round"/>
+    <rect x="58" y="144" width="84" height="62" rx="18" fill="var(--teal)" stroke="var(--line)" stroke-width="5"/>
+    <circle cx="100" cy="174" r="11" fill="var(--accent)" stroke="var(--line)" stroke-width="4"/>
+    <rect x="72" y="204" width="20" height="12" rx="5" fill="var(--line)"/>
+    <rect x="108" y="204" width="20" height="12" rx="5" fill="var(--line)"/>
+  </symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap navin">
+    <a class="brand" href="#top"><svg class="mini" viewBox="0 0 200 220" aria-hidden="true"><use href="#robi"/></svg>Robo Lab</a>
+    <nav id="chips" aria-label="Capitole">
+      <a href="#ai">AI · ML · DL</a><a href="#istorie">Istorie</a><a href="#vede">Roboți</a><a href="#invata">Antrenare</a><a href="#masini">Mașini</a><a href="#chatbot">Chatbot</a><a href="#text">Text AI</a><a href="#quiz">Quiz</a>
+    </nav>
+    <button class="btn alt sm" id="theme" type="button" aria-label="Schimbă tema">Temă</button>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap herogrid">
+    <div>
+      <p class="eyebrow">Informatică · clasa a 7-a</p>
+      <h1>Antrenează un robot. Apoi construiește-ți chatbotul.</h1>
+      <p class="lead">Afli ce sunt AI, ML și deep learning, cum învață roboții și mașinile care conduc singure, și încerci totul chiar tu, cu experimente în pagină.</p>
+      <p class="row"><a class="btn" href="#ai">Începe misiunea</a><a class="btn alt" href="#chatbot">Sari la chatbot</a></p>
+    </div>
+    <div class="robotbox">
+      <div class="bubble">Salut! Eu sunt Robi. Azi mă înveți tu.</div>
+      <svg viewBox="0 0 200 220" role="img" aria-label="Robi, robotul lecției"><use href="#robi"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. AI / ML / DL ============ -->
+<section id="ai" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 1 · Definiții</p>
+  <h2>AI, ML și deep learning, pe înțelesul tuturor</h2>
+  <p class="lead">Trei nume care se amestecă mereu. Gândește-te la o păpușă matrioșcă: cea mică stă în cea mijlocie, iar cea mijlocie stă în cea mare. Apasă pe păpuși sau pe butoane.</p>
+  <div class="split">
+    <div class="card" aria-hidden="true">
+      <div class="nb a" data-k="0"><b>AI · inteligența artificială</b>
+        <div class="nb m" data-k="1"><b>ML · învățare automată</b>
+          <div class="nb d" data-k="2"><b>Deep learning · rețele adânci</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="tabs" id="aitabs" role="tablist" aria-label="Alege conceptul"></div>
+      <div class="card" id="aipanel" aria-live="polite" style="margin-top:0"></div>
+    </div>
+  </div>
+  <div class="note"><b>Regula de reținut:</b> tot deep learning-ul e ML, tot ML-ul e AI. Dar nu tot AI-ul e ML: robotul cu reguli e AI fără nicio învățare.</div>
+
+  <h3 style="margin-top:1.6rem">Cum se deosebesc, pe scurt</h3>
+  <div class="scroll"><table class="tbl">
+    <tr><th></th><th>AI cu reguli</th><th>Machine learning</th><th>Deep learning</th></tr>
+    <tr><th>Cine face regulile?</th><td>Omul, de mână</td><td>Algoritmul, din date</td><td>Rețeaua, din date. Își descoperă și trăsăturile</td></tr>
+    <tr><th>Ce primește?</th><td>Reguli «dacă… atunci»</td><td>Exemple cu răspunsul corect</td><td>Foarte multe exemple brute: pixeli, sunete, text</td></tr>
+    <tr><th>Câte date vrea?</th><td>Aproape niciuna</td><td>Mii</td><td>Milioane</td></tr>
+    <tr><th>Îl poți explica?</th><td>Ușor</td><td>Uneori</td><td>Greu: e o «cutie neagră»</td></tr>
+    <tr><th>Exemple</th><td>Aspirator care se întoarce la perete, adversar din joc</td><td>Filtru de spam, recomandări de filme</td><td>Deblocare cu fața, chatboți, mașini autonome</td></tr>
+  </table></div>
+
+  <div class="card">
+    <h3>Joc: care e care?</h3>
+    <p class="muted">Citește situația și alege ce fel de AI este.</p>
+    <div id="game"></div>
+  </div>
+</div></section>
+
+<!-- ============ 2. ISTORIE ============ -->
+<section id="istorie" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 2 · Istorie</p>
+  <h2>De la întrebarea lui Turing la roboți pe șosea</h2>
+  <p class="lead">Roboții de azi nu au apărut peste noapte. Derulează cronologia și vezi cum s-a ajuns de la teorie la mașini fără șofer.</p>
+  <div class="row"><button class="btn alt sm" type="button" id="tlprev">← Înapoi</button><button class="btn alt sm" type="button" id="tlnext">Înainte →</button></div>
+  <div class="tl" id="tl" tabindex="0" aria-label="Cronologie. Folosește săgețile stânga și dreapta."></div>
+
+  <h3 style="margin-top:1.4rem">De ce a explodat în ultimii ani?</h3>
+  <div class="grid">
+    <div class="tile"><b>Date</b>Internetul și camerele ne-au dat milioane de poze, texte și videoclipuri etichetate, adică lecții pentru roboți.</div>
+    <div class="tile"><b>Calculatoare</b>Plăcile video (GPU) fac mii de calcule deodată, exact ce cere antrenarea unei rețele.</div>
+    <div class="tile"><b>Algoritmi</b>Metode mai bune de antrenare și rețele mai bine gândite fac învățarea mai rapidă și mai stabilă.</div>
+  </div>
+</div></section>
+
+<!-- ============ 3. ROBOTI ============ -->
+<section id="vede" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 3 · Roboți</p>
+  <h2>Ce simte, ce gândește și ce face un robot</h2>
+  <p class="lead">Orice robot repetă același ciclu, de zeci de ori pe secundă.</p>
+  <div class="card">
+    <div class="loop" aria-label="Ciclul robotului">
+      <span class="pill t">1 · Simte</span><span class="arrow">→</span><span class="pill">2 · Gândește</span><span class="arrow">→</span><span class="pill o">3 · Acționează</span><span class="arrow">↺</span>
+    </div>
+    <div class="grid" style="margin-top:.9rem">
+      <div class="tile"><b>Simte</b>Senzorii (cameră, microfon, distanță, atingere) transformă lumea în numere.</div>
+      <div class="tile"><b>Gândește</b>Un program sau un model alege ce să facă pe baza numerelor primite.</div>
+      <div class="tile"><b>Acționează</b>Motoarele mișcă roți, brațe sau elice, iar lumea se schimbă. Ciclul pornește din nou.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1.4rem">Ce «vede» calculatorul: numere</h3>
+  <p>O poză alb-negru e un tabel de pixeli. Fiecare pixel are o valoare de la 0 (negru) la 255 (alb). Atinge un pătrat ca să-i schimbi valoarea și vezi ce primește robotul.</p>
+  <div class="split">
+    <div>
+      <div class="px" id="px"></div>
+      <div class="row"><button class="btn alt sm" type="button" id="pxn">Arată / ascunde numerele</button><button class="btn alt sm" type="button" id="pxr">Poza inițială</button></div>
+    </div>
+    <div class="tile"><b>Ce urmează</b>O poză color are 3 numere pe pixel (roșu, verde, albastru). O poză de 12 megapixeli înseamnă aproximativ 36 de milioane de numere. Modelul primește numerele ca intrare și dă alte numere ca ieșire, de exemplu «pisică 0,92 · câine 0,06 · altceva 0,02».</div>
+  </div>
+
+  <div class="card">
+    <h3>Experiment: robotul aspirator cu reguli</h3>
+    <p>Robotul merge înainte. Când dă de perete sau de mobilă, aplică o regulă. Alege regula, pornește și urmărește cât de mult curăță în 500 de pași.</p>
+    <div class="split">
+      <div><div class="room" id="room" aria-label="Camera robotului aspirator"></div></div>
+      <div>
+        <label for="vrule">Regula la perete</label>
+        <select id="vrule" style="font:inherit;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%">
+          <option value="a">A · întoarce-te mereu la dreapta</option>
+          <option value="b">B · alege la întâmplare o direcție liberă</option>
+        </select>
+        <div class="row"><button class="btn" type="button" id="vgo">Pornește</button><button class="btn alt" type="button" id="vreset">De la capăt</button></div>
+        <div id="vstats" class="tile" aria-live="polite"></div>
+        <p class="muted">Un robot cu reguli face exact ce-i spui, nici mai mult, nici mai puțin. Dacă regula nu prevede o situație, el nu se descurcă.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1.4rem">Alți roboți, același ciclu</h3>
+  <div class="scroll"><table class="tbl">
+    <tr><th>Robot</th><th>Simte</th><th>Gândește</th><th>Acționează</th></tr>
+    <tr><th>Aspirator</th><td>Senzori de atingere, infraroșu sau lidar, uneori cameră</td><td>Hartă a camerei și reguli; unele modele recunosc obiecte cu ML</td><td>Roți și perii</td></tr>
+    <tr><th>Robot de depozit</th><td>Camere, coduri, lidar</td><td>Planificare de trasee și ML pentru a recunoaște pachetele</td><td>Roți și braț</td></tr>
+    <tr><th>Braț industrial</th><td>Senzori de poziție, cameră</td><td>Program precis; vedere cu ML pentru a găsi piesele</td><td>Motoare la fiecare articulație</td></tr>
+    <tr><th>Rover pe Marte</th><td>Camere, giroscop</td><td>Semnalul de la Pământ întârzie, deci poate alege singur un traseu ocolind pietrele</td><td>Roți</td></tr>
+    <tr><th>Robot de restaurant</th><td>Lidar și camere (ca să nu lovească oameni sau scaune), senzor pe tavă</td><td>Hartă a sălii și traseu planificat; reguli de oprire; ML pentru a recunoaște obstacolele</td><td>Roți, uneori și difuzor sau ecran</td></tr>
+    <tr><th>Dronă</th><td>Cameră, GPS, giroscop</td><td>Stabilizare cu matematică clasică; ML pentru a recunoaște ce vede</td><td>Elice</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:1.4rem">Roboți în restaurante</h3>
+  <p>Îi vezi tot mai des și au același ciclu: simte, gândește, acționează.</p>
+  <div class="grid">
+    <div class="tile"><b>Robotul-ospătar</b>Duce tăvi de la bucătărie la masă. Simte cu lidar și camere, are în memorie harta sălii, își alege traseul și se oprește când îi iese cineva în cale. Mare parte e planificare de traseu și reguli, iar ML ajută la recunoașterea obstacolelor.</div>
+    <div class="tile"><b>Robotul-bucătar</b>Un braț care prăjește cartofi, întoarce burgeri sau amestecă salate. Repetă mișcări precise, iar o cameră cu ML verifică dacă mâncarea arată gata.</div>
+    <div class="tile"><b>Comenzi cu AI</b>Chioșcuri, aplicații și asistenți vocali care iau comanda. Transformă vocea în text (deep learning), iar un chatbot înțelege ce vrei și îl confirmă cu tine.</div>
+  </div>
+  <div class="note"><b>De reținut:</b> robotul-ospătar nu «știe» ce e mâncarea sau cine e clientul. Merge pe un traseu și evită obstacole. De obicei un om pune comanda și îl trimite la masă, deci e un robot cu reguli și puțin ML, nu un chelner inteligent.</div>
+</div></section>
+
+<!-- ============ 4. ANTRENARE ============ -->
+<section id="invata" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 4 · Cum se antrenează</p>
+  <h2>Antrenează-l pe Robi să sorteze mere</h2>
+  <p class="lead">Robi trebuie să deosebească merele bune (cerc) de cele stricate (pătrat), după două măsurători: cât de maro e mărul și cât de moale e. Nimeni nu-i dă regula. Robi o găsește singur.</p>
+
+  <div class="card">
+    <h3>Cum funcționează, în 5 pași, fără formule grele</h3>
+    <div class="grid">
+      <div class="tile"><b>1 · Mărul = 2 numere</b>Fiecare măr are cât de maro e (x1) și cât de moale e (x2). Pe grafic, fiecare măr e un punct.</div>
+      <div class="tile"><b>2 · Trei butoane</b>w1 = cât contează maroul, w2 = cât contează moliciunea, b = cât de sever e la început. Scorul e <span class="mono">w1·x1 + w2·x2 + b</span>. La început butoanele sunt puse la întâmplare, deci ghicește prost.</div>
+      <div class="tile"><b>3 · Scor → procent</b>Funcția sigmoid transformă scorul într-un număr între 0 și 1. Aproape de 1 = «sigur stricat», aproape de 0 = «sigur bun», 0,5 = nu știe. Linia unde iese 0,5 e granița dintre zonele colorate.</div>
+      <div class="tile"><b>4 · Cât a greșit</b>Dacă a zis 0,9 pentru un măr bun, eroarea (loss) e mare. Dacă a zis 0,1, e mică. Loss e media erorilor pe toate merele.</div>
+      <div class="tile"><b>5 · Răsucește butoanele</b>Mișcă puțin fiecare buton în direcția care micșorează eroarea și repetă. După câțiva pași, granița se mută între cercuri și pătrate.</div>
+    </div>
+    <p><b>Exemplu inventat:</b> un măr cu x1 = 0,8 și x2 = 0,9, iar w1 = 1, w2 = 1, b = −1. Scor = 0,8 + 0,9 − 1 = 0,7, iar sigmoid(0,7) ≈ 0,67. Robi zice «67% stricat». Dacă mărul era bun, eroarea e mare și butoanele se corectează.</p>
+    <p class="muted" style="margin-bottom:0"><b>Cum știi că a învățat?</b> Te uiți la merele goale (test), pe care nu le-a văzut. Dacă le sortează bine și pe ele, a învățat regula. Dacă le sortează bine doar pe cele umplute, a memorat.</p>
+  </div>
+
+  <div class="card">
+    <div class="split">
+      <div>
+        <svg class="chart" id="lab" viewBox="0 0 400 400" role="img" aria-label="Grafic cu mere bune și stricate și linia de decizie a lui Robi"></svg>
+        <p class="muted" style="font-size:.92rem">Umplute = date de <b>train</b> (din ele învață). Goale = date de <b>test</b> (merele pe care nu le-a văzut). Zona colorată arată ce crede Robi: turcoaz = bun, portocaliu = stricat.</p>
+      </div>
+      <div>
+        <div class="row">
+          <button class="btn" type="button" id="lstep">Un pas</button>
+          <button class="btn teal" type="button" id="lauto">Antrenează singur</button>
+          <button class="btn alt" type="button" id="lreset">Uită tot</button>
+          <button class="btn alt" type="button" id="lnew">Mere noi</button>
+        </div>
+        <label for="lr">Rata de învățare (mărimea pasului): <span id="lrv" class="mono"></span></label>
+        <input id="lr" type="range" min="0.1" max="8" step="0.1" value="1">
+        <div id="lstats" class="grid" style="margin-top:.8rem;grid-template-columns:repeat(2,1fr)"></div>
+        <p class="muted" style="margin:.7rem 0 .2rem;font-size:.92rem">Eroarea pe train, epocă după epocă:</p>
+        <svg class="chart" id="spark" viewBox="0 0 220 56" role="img" aria-label="Evoluția erorii" style="max-width:260px"></svg>
+        <div id="lmsg" class="note" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Ce se întâmplă la fiecare pas</h3>
+  <div class="grid">
+    <div class="tile"><b>1 · Ghicește</b>Robi calculează pentru fiecare măr cât de probabil e stricat, folosind 3 parametri: w1, w2 și b.</div>
+    <div class="tile"><b>2 · Măsoară eroarea</b>Compară ghicitul cu răspunsul corect. Un singur număr, <i>loss</i>, spune cât a greșit în total.</div>
+    <div class="tile"><b>3 · Ajustează</b>Calculează în ce direcție să miște fiecare parametru ca eroarea să scadă puțin (gradient descent). Pasul e mic, de aceea sunt nevoie de multe repetări.</div>
+  </div>
+  <div class="note"><b>Deal și vale:</b> imaginează-ți că ești pe un deal cu ochii legați și vrei în vale. Pipăi panta și faci un pas în jos, apoi repeți. Valea e eroarea minimă. <b>Rata de învățare</b> e lungimea pasului: prea mare și sari peste vale, prea mică și ajungi după o veșnicie. Încearcă amândouă în joc.</div>
+
+  <h3 style="margin-top:1.4rem">Epocă, batch, iterație</h3>
+  <p>Ai un caiet cu 1000 de exerciții. Nu le rezolvi pe toate și abia apoi te corectezi, ci câte 100: rezolvi, te verifici, îți corectezi greșelile și continui. Un grup de 100 e un <b>batch</b>, un batch urmat de o ajustare e o <b>iterație</b>, iar toate exemplele parcurse o dată sunt o <b>epocă</b>. În jocul de mai sus, un pas folosește toate merele deodată, deci un pas = o epocă.</p>
+  <div class="card">
+    <label for="e1">Exemple în train: <span id="e1v" class="mono"></span></label><input id="e1" type="range" min="500" max="50000" step="500" value="1000">
+    <label for="e2">Mărimea batch-ului: <span id="e2v" class="mono"></span></label><input id="e2" type="range" min="10" max="500" step="10" value="100">
+    <label for="e3">Epoci: <span id="e3v" class="mono"></span></label><input id="e3" type="range" min="1" max="100" value="30">
+    <p id="er" style="margin-bottom:0"></p>
+  </div>
+
+  <h3 style="margin-top:1.4rem">Train, validare, test</h3>
+  <p>Nu poți verifica un elev cu exact exercițiile pe care le-a memorat. De aceea împărțim datele în trei:</p>
+  <div class="sp"><div style="width:70%;background:var(--teal)">Train 70%</div><div style="width:15%;background:var(--sun)">Val 15%</div><div style="width:15%;background:var(--accent)">Test 15%</div></div>
+  <div class="grid">
+    <div class="tile"><b>Train</b>Singurele date din care învață și își ajustează parametrii.</div>
+    <div class="tile"><b>Validare</b>Verificare în timpul antrenării, pe date noi. Ajută să alegi setările și să decizi când te oprești.</div>
+    <div class="tile"><b>Test</b>Ținut sub cheie până la final și folosit o singură dată, ca examenul. Dă nota onestă.</div>
+  </div>
+  <ul>
+    <li><b>Amestecă la întâmplare</b> și păstrează proporțiile: dacă 20% din poze sunt «pisică», ar trebui să fie ~20% în fiecare set.</li>
+    <li><b>Fără scurgeri de date:</b> cadre aproape identice dintr-un același film nu au voie să fie și în train, și în test, altfel testul e «copiat».</li>
+    <li><b>Date variate:</b> zi și noapte, ploaie și soare, aparate diferite. Altfel robotul învață o singură situație.</li>
+  </ul>
+
+  <div class="card">
+    <h3>Joc: când ne oprim din învățat?</h3>
+    <p>Mută cursorul pe axa epocilor. Linia turcoaz e eroarea pe <b>train</b>, cea portocalie pe <b>validare</b>.</p>
+    <svg class="chart wide" id="ch" viewBox="0 0 640 280" role="img" aria-label="Eroarea pe train și validare în funcție de epocă"></svg>
+    <label for="ep">Epoca: <span id="ev" class="mono">20</span></label>
+    <input id="ep" type="range" min="0" max="100" value="20">
+    <div id="et" class="note" aria-live="polite"></div>
+    <p class="muted" style="margin-bottom:0"><b>Supraînvățare (overfitting):</b> robotul memorează exemplele de train, inclusiv întâmplările fără importanță, în loc să înțeleagă regula. <b>Early stopping</b> oprește antrenarea la minimul erorii de validare.</p>
+  </div>
+</div></section>
+
+<!-- ============ 5. MASINI ============ -->
+<section id="masini" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 5 · Mașini autonome</p>
+  <h2>Cum conduce o mașină singură și cum s-a ajuns acolo</h2>
+  <p class="lead">O mașină autonomă e un robot pe roți care aplică tot ce ai învățat până acum: simte, gândește, acționează. Nu are un singur creier, ci un lanț de module.</p>
+
+  <h3>Cum s-a ajuns acolo</h3>
+  <div class="grid">
+    <div class="tile"><b>2004 · zero sosiri</b>La prima cursă DARPA prin deșert, nicio mașină fără șofer nu a terminat traseul.</div>
+    <div class="tile"><b>2005 · prima reușită</b>Mașina Stanley a terminat cei 212 km prin deșert. Pe un traseu fără trafic și fără pietoni.</div>
+    <div class="tile"><b>2012 → · ochi mai buni</b>Deep learning a făcut percepția mult mai bună: mașina recunoaște pietoni, benzi și semafoare.</div>
+    <div class="tile"><b>2018 → · pe străzi reale</b>Au apărut servicii de robotaxi în orașe, la început cu operator de siguranță la bord, iar azi în tot mai multe zone, pe trasee și în condiții stabilite.</div>
+  </div>
+  <p>Ce s-a schimbat între pas și pas: senzori mai buni și mai ieftini, rețele neuronale pentru percepție, hărți și GPS foarte precise, și milioane de kilometri exersați în simulator înainte de drum.</p>
+
+  <h3 style="margin-top:1.4rem">Lanțul de module</h3>
+  <p>Apasă pe un pas ca să afli ce face și cine îl face: ML sau matematică clasică.</p>
+  <div class="card">
+    <div class="loop" id="loop"></div>
+    <div id="loopd" class="tile" style="margin-top:.8rem" aria-live="polite"></div>
+    <p class="muted" style="margin-bottom:0;font-size:.92rem">Se repetă de 10–100 de ori pe secundă. Peste tot se pune și un strat de reguli de siguranță care poate bloca decizia modelului.</p>
+  </div>
+
+  <div class="card">
+    <h3>Experiment: senzorii se completează</h3>
+    <p>Alege vremea și vezi cât de bine «vede» fiecare senzor. Camera vede culori și semne, radarul măsoară viteza și distanța, lidarul face o hartă 3D cu laser.</p>
+    <div class="tabs" id="contabs" role="tablist" aria-label="Condiții"></div>
+    <div id="sens" aria-live="polite"></div>
+    <p class="muted" style="margin-bottom:0;font-size:.9rem">Numerele sunt inventate, doar ca să înțelegi ideea. Combinarea senzorilor se numește <b>fuziunea senzorilor</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Experiment: planificatorul pieton</h3>
+    <p>Un pieton stă lângă trecere. Modelul de predicție estimează cât de probabil e să intre pe carosabil. Planificatorul dă fiecare variantă un <b>cost</b> și o alege pe cea mai ieftină.</p>
+    <label for="pp">Șansa ca pietonul să intre pe carosabil: <span id="pv" class="mono"></span>%</label>
+    <input id="pp" type="range" min="0" max="100" value="40">
+    <div id="pb" aria-live="polite"></div>
+    <p class="muted" style="margin-bottom:0;font-size:.9rem">Costurile sunt inventate. În realitate se adună multe lucruri: risc, reguli de circulație, confort, timp.</p>
+  </div>
+
+  <h3>Cum se antrenează și se testează o mașină</h3>
+  <div class="grid">
+    <div class="tile"><b>Date reale</b>Flote de mașini înregistrează kilometri, iar oamenii etichetează obiectele din cadre.</div>
+    <div class="tile"><b>Simulator</b>Milioane de kilometri virtuali, inclusiv situații rare, de exemplu un copil care aleargă după minge.</div>
+    <div class="tile"><b>Mod umbră</b>Sistemul «conduce în gând» în timp ce conduce omul, iar deciziile se compară.</div>
+    <div class="tile"><b>Test ca la școală</b>Setul de test are alte orașe, anotimpuri și ore, ca să vezi dacă modelul se descurcă în locuri noi. Apoi circuit închis, apoi drum cu supraveghere.</div>
+  </div>
+
+  <div class="card">
+    <h3>Nivelurile de autonomie</h3>
+    <div class="tabs" id="lvtabs" role="tablist" aria-label="Niveluri"></div>
+    <div id="lvd" class="tile" aria-live="polite"></div>
+  </div>
+  <div class="note"><b>Limite:</b> situații rare nemaivăzute (obiecte ciudate pe șosea, semne acoperite), vreme extremă și comportamentul imprevizibil al oamenilor. Dacă un senzor pică, mașina reduce viteza și se oprește controlat sau cere șoferului să preia controlul.</div>
+</div></section>
+
+<!-- ============ 6. CHATBOT ============ -->
+<section id="chatbot" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 6 · Chatbot</p>
+  <h2>Putem face și noi un chatbot? Da, în trei trepte</h2>
+  <p class="lead">Un chatbot uriaș se antrenează cu mii de plăci video, dar ideea de bază o poți construi tu în seara asta. Urcă treptele pe rând.</p>
+
+  <div class="card">
+    <span class="pill">Treapta 1 · reguli</span>
+    <h3 style="margin-top:.5rem">Chatbotul cu reguli</h3>
+    <p>Un tabel de cuvinte-cheie și răspunsuri. Scrie ceva, apoi adaugă tu o regulă nouă și întreabă din nou.</p>
+    <div class="split">
+      <div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form id="cform" class="row" autocomplete="off"><label for="cin" style="position:absolute;left:-9999px">Mesajul tău</label><input id="cin" type="text" placeholder="Scrie: salut, robot, mașină…" style="flex:1;min-width:0;width:auto"><button class="btn" type="submit">Trimite</button></form>
+      </div>
+      <div>
+        <h3>Regulile lui Robi</h3>
+        <div id="rules" class="chain" style="flex-direction:column;align-items:flex-start"></div>
+        <form id="rform" autocomplete="off">
+          <label for="rk">Cuvânt-cheie nou</label><input id="rk" type="text" placeholder="de exemplu: pizza">
+          <label for="ra">Răspunsul lui Robi</label><input id="ra" type="text" placeholder="de exemplu: Roboții nu mănâncă, dar pizza e delicioasă!">
+          <div class="row"><button class="btn teal" type="submit">Adaugă regula</button></div>
+        </form>
+      </div>
+    </div>
+    <p class="muted">Limita: dacă nu există o regulă pentru întrebare, botul nu știe nimic. Nimeni nu poate scrie reguli pentru tot ce ar putea întreba cineva.</p>
+    <p><b>Același bot în Python</b> (rulează în orice editor Python):</p>
+<pre><code id="py">reguli = {
+    "salut": "Salut! Eu sunt Robi.",
+    "robot": "Roboții simt, gândesc și acționează.",
+}
+
+while True:
+    text = input("Tu: ").lower()
+    if text == "pa":
+        break
+    raspuns = "Nu am nicio regulă pentru asta."
+    for cuvant, r in reguli.items():
+        if cuvant in text:
+            raspuns = r
+    print("Robi:", raspuns)</code></pre>
+    <button class="btn alt sm" type="button" id="copy">Copiază codul</button>
+    <h3 style="margin-top:1rem">Cum funcționează, pas cu pas</h3>
+    <ol>
+      <li><b>reguli</b> e un dicționar: în stânga cuvântul-cheie, în dreapta răspunsul.</li>
+      <li><b>input(...).lower()</b> citește ce scrii și îl face cu litere mici, ca «Salut» și «salut» să fie la fel.</li>
+      <li>Botul pornește cu răspunsul «Nu am nicio regulă pentru asta».</li>
+      <li>Parcurge toate regulile. Dacă cuvântul-cheie apare în mesajul tău (<span class="mono">cuvant in text</span>), schimbă răspunsul cu cel din regulă.</li>
+      <li>Afișează răspunsul și o ia de la capăt, până scrii «pa».</li>
+    </ol>
+    <p class="muted">Botul nu înțelege nimic. Doar caută cuvinte. De aceea «Nu-mi place robotul» primește același răspuns ca «Îmi place robotul».</p>
+  </div>
+
+  <div class="card">
+    <span class="pill t">Treapta 2 · învață din text</span>
+    <h3 style="margin-top:.5rem">Un model care ghicește cuvântul următor</h3>
+    <p>Așa lucrează, în esență, orice chatbot modern: ghicește cuvântul următor, apoi pe următorul. Aici îl antrenezi tu, pe un text mic. Modelul numără doar ce cuvânt vine după ce cuvânt (se numește <b>bigramă</b>).</p>
+    <label for="corpus">Textul de antrenare (poți să-l schimbi)</label>
+    <textarea id="corpus"></textarea>
+    <div class="row"><button class="btn" type="button" id="btrain">Antrenează</button><button class="btn alt" type="button" id="bsample">Textul inițial</button></div>
+    <div id="bstats" class="tile" aria-live="polite"></div>
+    <div class="split" style="margin-top:.8rem">
+      <div>
+        <label for="bw">Ce cuvânt vine după…</label>
+        <input id="bw" type="text" value="robotul">
+        <div id="bnext" style="margin-top:.6rem" aria-live="polite"></div>
+      </div>
+      <div>
+        <p style="margin-top:.5rem">Lasă modelul să scrie singur. La fiecare pas alege următorul cuvânt după probabilități.</p>
+        <div class="row"><button class="btn teal" type="button" id="bgen">Generează 3 propoziții</button></div>
+        <div id="bout" class="tile" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="muted">Propozițiile ies uneori ciudate, pentru că modelul vede doar un cuvânt înapoi. Chatboții adevărați citesc mii de cuvinte de context deodată și au miliarde de parametri. Principiul rămâne același.</p>
+    <h3>Cum funcționează, pe un exemplu mic</h3>
+    <p>Textul de antrenare: <span class="mono">robotul vede pisica. robotul merge acasă. robotul vede mașina.</span></p>
+    <ol>
+      <li><b>Numără perechile.</b> După «robotul» a urmat de două ori «vede» și o dată «merge».</li>
+      <li><b>Fă procente.</b> «vede» = 2 din 3 ≈ 67%, «merge» = 1 din 3 ≈ 33%. Asta e tot «creierul» modelului: un tabel cu probabilități.</li>
+      <li><b>Generează.</b> Pornește de la un cuvânt, aruncă un zar cu șanse 67% / 33%, alege următorul cuvânt și repetă cu cuvântul nou.</li>
+    </ol>
+    <p class="muted" style="margin-bottom:0">Dacă schimbi textul de antrenare, se schimbă tabelul, deci și ce scrie. Un text vesel dă un model care scrie vesel. Chatboții mari fac același lucru, dar cu context lung și cu miliarde de parametri în loc de un tabel.</p>
+  </div>
+
+  <div class="card">
+    <span class="pill o">Treapta 3 · chatbot adevărat</span>
+    <h3 style="margin-top:.5rem">Cum se antrenează un model de limbaj mare</h3>
+    <div class="grid">
+      <div class="tile"><b>1 · Citește enorm</b>Pre-antrenare: modelul vede cantități uriașe de text și învață să ghicească următoarea bucată de text (token). Aici învață limba și multe fapte.</div>
+      <div class="tile"><b>2 · Învață dialogul</b>Ajustare pe conversații bune scrise de oameni, ca să răspundă la întrebări, nu doar să continue textul.</div>
+      <div class="tile"><b>3 · Feedback</b>Oamenii compară răspunsuri și aleg ce e util și sigur. Modelul învață din preferințele lor.</div>
+      <div class="tile"><b>4 · Teste</b>Se verifică pe seturi de test, inclusiv cu încercări de a-l păcăli, înainte să ajungă la public.</div>
+    </div>
+    <p><b>Ce poți face tu, realist:</b> nu antrenezi de la zero un model uriaș (costă extrem de mult), dar poți folosi unul deja antrenat și să-l îndrumi prin instrucțiuni, să-i dai documentele tale sau să-l ajustezi pe exemple proprii.</p>
+    <h3>Harta ta de învățare</h3>
+    <ol>
+      <li><b>Scratch sau Python:</b> învață variabile, condiții și bucle. Fă chatbotul cu reguli de mai sus.</li>
+      <li><b>Teachable Machine</b> (instrument gratuit de la Google, în browser): antrenezi un model care recunoaște imagini sau sunete cu exemplele tale, fără cod.</li>
+      <li><b>Python + scikit-learn:</b> un clasificator care ghicește intenția unei fraze (salut, întrebare, glumă) din exemple etichetate. Asta e ML adevărat.</li>
+      <li><b>Un model de limbaj prin API:</b> pasul următor, împreună cu un adult. Cheile API sunt secrete, iar serviciile au reguli de vârstă.</li>
+    </ol>
+    <div class="note"><b>Gândește critic:</b> un chatbot poate răspunde sigur pe el și totuși să greșească. El nu «știe» ce e adevărat, ci ghicește ce se potrivește. Verifică răspunsurile importante în surse de încredere.</div>
+  </div>
+</div></section>
+
+<!-- ============ 6b. TEXT AI ============ -->
+<section id="text" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea 6b · Textele AI</p>
+  <h2>Cum recunoști un text făcut cu AI și cum îi ceri alt ton</h2>
+
+  <h3 style="margin-top:1rem">Cum îți dai seama că un text e făcut cu AI</h3>
+  <p>Modelul alege cuvinte probabile, ca bigrama de mai sus, dar mult mai bine. De aceea textele lui ies adesea «medii»: corecte, line, dar fără particularități. Acestea sunt <b>indicii</b>, nu dovezi:</p>
+  <div class="grid">
+    <div class="tile"><b>General, fără detalii</b>Multe cuvinte, puține lucruri concrete: nume, date, întâmplări trăite de autor.</div>
+    <div class="tile"><b>Structură de șablon</b>Introducere, trei puncte egale, «în concluzie». Paragrafe de aceeași lungime și aceleași fraze de legătură.</div>
+    <div class="tile"><b>Siguranță fără surse</b>Citate, cifre sau cărți care sună bine, dar nu există. Verifică-le: AI-ul poate inventa (halucinații).</div>
+    <div class="tile"><b>Fără voce proprie</b>Ton uniform și fără greșeli, dar nu îl recunoști pe autor. Compară cu cum scrie de obicei persoana.</div>
+  </div>
+  <div class="card">
+    <h3>Cum verifici</h3>
+    <ul>
+      <li>Cere <b>ciorna</b> sau istoricul versiunilor documentului.</li>
+      <li>Roagă autorul să explice textul <b>cu vorbele lui</b>, oral. Cine l-a scris înțelege și răspunde la detalii.</li>
+      <li>Caută <b>sursele</b> și citatele, ca să vezi dacă există.</li>
+      <li>Compară cu <b>alte texte</b> scrise de aceeași persoană.</li>
+    </ul>
+    <div class="note"><b>Atenție:</b> detectoarele automate de «text AI» greșesc des și pot acuza texte scrise de oameni, mai ales de cei care scriu într-o limbă străină. Unele modele pun un filigran invizibil în text, dar nu toate, și dispare dacă textul e rescris. Cel mai onest lucru: spune când ai folosit AI și pentru ce.</div>
+  </div>
+
+  <h3 style="margin-top:1.4rem">Poți alege cum îți răspunde</h3>
+  <p>AI-ul nu simte emoții, dar a citit multe texte în care oamenii le exprimă, deci poate <b>imita</b> un ton cald. Tonul îl alegi tu prin instrucțiuni (prompt). Încearcă, pentru același mesaj: <i>«Am luat 5 la test.»</i></p>
+  <div class="card">
+    <div class="tabs" id="tonetabs" role="tablist" aria-label="Alege tonul"></div>
+    <div class="tile"><b>Instrucțiunea ta</b><span id="toneq" class="mono"></span></div>
+    <div class="tile" style="margin-top:.6rem" aria-live="polite"><b>Răspunsul</b><span id="tonea"></span></div>
+  </div>
+  <div class="scroll"><table class="tbl">
+    <tr><th>Ce vrei</th><th>Ce faci</th></tr>
+    <tr><th>Alt ton (emoțional, serios, amuzant)</th><td>Scrie în prompt rolul, tonul și cui i te adresezi: «Răspunde cald, ca un coleg, în 3 propoziții».</td></tr>
+    <tr><th>Stilul tău</th><td>Dă 2–3 exemple scrise de tine și cere-i să continue în același stil (few-shot).</td></tr>
+    <tr><th>Mai creativ sau mai sigur</th><td>Setarea <b>temperatură</b>: mică = alege cuvintele cele mai probabile, mare = mai variat și mai riscant.</td></tr>
+    <tr><th>Să folosească datele tale</th><td>Pui textele în conversație sau îi dai documentele (RAG: caută părțile potrivite și le adaugă la întrebare). Le ține minte doar în acea conversație.</td></tr>
+    <tr><th>Să învețe cu adevărat din datele tale</th><td><b>Fine-tuning</b>: continuă antrenarea pe exemplele tale și își schimbă parametrii. Cere multe exemple bune și bani, de aceea se folosește rar.</td></tr>
+    <tr><th>Să-și îmbunătățească răspunsurile</th><td>Feedback (de exemplu degetul în sus sau în jos), din care se pot alege exemple pentru antrenări viitoare.</td></tr>
+  </table></div>
+  <div class="note"><b>Date personale:</b> nu pune în chat parole, adrese sau date ale altora. Verifică în setările serviciului dacă conversațiile pot fi folosite pentru antrenare.</div>
+</div></section>
+
+<!-- ============ 7. QUIZ ============ -->
+<section id="quiz" class="sec"><div class="wrap">
+  <p class="eyebrow">Misiunea finală</p>
+  <h2>Quiz: ești gata să-l antrenezi pe Robi?</h2>
+  <div class="card" id="qz"></div>
+  <p class="score" id="qs" aria-live="polite"></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">Numerele din jocuri sunt inventate sau simplificate, doar pentru a înțelege ideea. Roboții și mașinile reale folosesc modele mult mai mari.</div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var clamp=function(v,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return Math.min(b,Math.max(a,v))};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var sig=function(z){return 1/(1+Math.exp(-z))};
+function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- tema, progres, capitol activ ---------- */
+$('#theme').onclick=function(){var r=document.documentElement;var dark=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=dark?'light':'dark'};
+var secs=$$('main section[id]');
+function onScroll(){
+  var max=document.documentElement.scrollHeight-innerHeight;
+  $('#prog').style.width=(max>0?clamp(scrollY/max)*100:100)+'%';
+  var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*0.35)cur=s.id});
+  $$('#chips a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur)});
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---------- 1. AI / ML / DL ---------- */
+var AI=[
+ {tab:'AI',title:'AI · inteligența artificială',
+  def:'Domeniu al informaticii care construiește sisteme ce fac lucruri pentru care, de obicei, ar trebui inteligență umană: să recunoască, să decidă, să joace, să înțeleagă limba.',
+  idea:'Orice program care pare să gândească. Poate urma reguli scrise de om sau poate învăța.',
+  cat:'Robotul cu reguli: «dacă are urechi ascuțite ȘI mustăți ȘI coadă ⇒ pisică».',
+  fits:'Merge bine când regulile sunt simple: aspirator care se întoarce la perete, adversar dintr-un joc, X și 0.',
+  limit:'O pisică ghemuită într-o cutie nu are coadă la vedere și regula se rupe. Nimeni nu poate scrie reguli pentru toate pozele din lume.'},
+ {tab:'ML',title:'ML · machine learning (învățare automată)',
+  def:'Parte a AI în care programul își îmbunătățește rezultatele pe baza datelor, fără ca regulile să fie scrise de om. Matematic, caută o funcție care leagă intrările de ieșiri și merge bine și pe date noi.',
+  idea:'Nu-i dai regulile, ci exemple cu răspunsul corect. Își găsește singur regulile.',
+  cat:'Oamenii îi dau câteva măsurători (lungimea botului, forma urechilor, greutatea) și 1000 de exemple etichetate. Robotul învață cum să le combine.',
+  fits:'Filtru de spam, recomandări de filme, prețul estimat al unei case.',
+  limit:'Trăsăturile trebuie alese tot de oameni, iar o poză cu milioane de pixeli e prea complicată pentru asta.'},
+ {tab:'Deep learning',title:'Deep learning · învățare profundă',
+  def:'Parte a ML care folosește rețele neuronale cu multe straturi. Modelul e o înlănțuire de funcții f(x) = fₙ(… f₂(f₁(x)) …), iar parametrii se ajustează prin gradient descent și backpropagation, ca eroarea să scadă.',
+  idea:'O rețea cu multe straturi primește direct pixelii sau cuvintele și își descoperă singură și trăsăturile. «Deep» = adânc: multe straturi.',
+  cat:'Strat 1: linii. Strat 2: colțuri și curbe. Strat 3: ochi și urechi. Ultimul strat: «pisică 94%».',
+  fits:'Deblocare cu fața, traducere, chatboți, mașini autonome, analiza radiografiilor.',
+  limit:'Vrea foarte multe date și calculatoare puternice (GPU), iar uneori nu putem explica de ce a ales ce a ales.'}
+];
+function showAI(k){
+  $$('#aitabs .tab').forEach(function(b,i){b.setAttribute('aria-selected',String(i===k))});
+  $$('.nb').forEach(function(n){n.classList.toggle('on',+n.dataset.k===k)});
+  var t=AI[k];
+  $('#aipanel').innerHTML='<h3>'+t.title+'</h3><p><b>Pe scurt, științific:</b> '+t.def+'</p>'+
+   '<div class="grid"><div class="tile"><b>Ideea</b>'+t.idea+'</div><div class="tile"><b>Robotul și pisica</b>'+t.cat+'</div><div class="tile"><b>Unde merge bine</b>'+t.fits+'</div><div class="tile"><b>Unde se rupe</b>'+t.limit+'</div></div>';
+}
+$('#aitabs').innerHTML=AI.map(function(t,i){return '<button class="tab" role="tab" type="button" data-k="'+i+'">'+t.tab+'</button>'}).join('');
+$('#aitabs').onclick=function(e){var b=e.target.closest('.tab');if(b)showAI(+b.dataset.k)};
+document.querySelector('.nb.a').parentNode.onclick=function(e){var n=e.target.closest('.nb');if(n)showAI(+n.dataset.k)};
+showAI(0);
+
+var G=[
+ ['Un adversar dintr-un joc te urmărește după regula «dacă ești la stânga, mergi la stânga».',0,'Reguli scrise de programator. Nu învață nimic din experiență.'],
+ ['Un filtru de spam a primit 10.000 de mailuri marcate «spam» sau «normal» și și-a găsit singur regulile.',1,'Învață din exemple etichetate: machine learning.'],
+ ['Telefonul te recunoaște după față, direct din pixelii camerei.',2,'O rețea cu multe straturi care primește pixeli: deep learning.'],
+ ['Un aspirator robot se întoarce la dreapta când lovește un perete.',0,'O regulă simplă «dacă… atunci», fără învățare.'],
+ ['Un site recomandă filme pe baza a ce ai mai văzut, învățând din tabele cu notele multor oameni.',1,'Machine learning pe date din tabel, fără rețele adânci.'],
+ ['Asistentul vocal transformă ce spui în text.',2,'Rețele adânci antrenate pe milioane de ore de vorbire.'],
+ ['Un chatbot continuă conversația și scrie răspunsuri noi.',2,'Model de limbaj: o rețea adâncă antrenată pe cantități uriașe de text.']
+];
+var gOrder=[],gi=0,gs=0;
+function gStart(){gOrder=shuffle(G);gi=0;gs=0;gShow()}
+function gShow(){
+  var box=$('#game');
+  if(gi>=gOrder.length){box.innerHTML='<p class="score">Scor: '+gs+' din '+gOrder.length+'</p><button class="btn" type="button" id="gagain">Mai joacă o dată</button>';$('#gagain').onclick=gStart;return}
+  var q=gOrder[gi];
+  box.innerHTML='<p><b>'+(gi+1)+'/'+gOrder.length+'.</b> '+q[0]+'</p>'+['AI cu reguli','ML','Deep learning'].map(function(o,i){return '<button class="opt" type="button" data-a="'+i+'">'+o+'</button>'}).join('')+'<p id="gf" class="muted" aria-live="polite"></p>';
+  $$('#game .opt').forEach(function(b){b.onclick=function(){
+    var ok=+b.dataset.a===q[1];if(ok)gs++;
+    $$('#game .opt').forEach(function(x,i){x.disabled=true;if(i===q[1])x.classList.add('ok')});
+    if(!ok)b.classList.add('no');
+    $('#gf').innerHTML=(ok?'<b>Corect.</b> ':'<b>Nu chiar.</b> ')+q[2]+' <button class="btn sm" type="button" id="gnext">'+(gi+1>=gOrder.length?'Vezi scorul':'Următoarea')+'</button>';
+    $('#gnext').onclick=function(){gi++;gShow()};
+  }});
+}
+gStart();
+
+/* ---------- 2. istorie ---------- */
+var TL=[
+ ['1950','Alan Turing se întreabă: poate o mașină să te păcălească și să creadă că vorbești cu un om?'],
+ ['1956','La o conferință de la Dartmouth apare numele «inteligență artificială».'],
+ ['1961','Unimate, primul robot industrial, începe să lucreze într-o fabrică de mașini.'],
+ ['1997','Deep Blue, calculatorul IBM, îl învinge la șah pe campionul mondial Garry Kasparov.'],
+ ['2005','Mașina Stanley termină prima cursă DARPA de 212 km prin deșert, fără șofer.'],
+ ['2012','AlexNet, o rețea adâncă, câștigă clar un concurs de recunoaștere a imaginilor. Începe boom-ul deep learning.'],
+ ['2016','AlphaGo îl învinge pe Lee Sedol la Go, un joc mult mai greu decât șahul.'],
+ ['2018','Waymo One pornește în Phoenix, unul dintre primele servicii comerciale de robotaxi.'],
+ ['2022 →','Chatboții generativi, care scriu text și creează imagini, ajung la publicul larg.']
+];
+$('#tl').innerHTML=TL.map(function(t){return '<article class="card" style="margin:.2rem 0"><div class="yr">'+t[0]+'</div><p style="margin-bottom:0">'+t[1]+'</p></article>'}).join('');
+function tlGo(d){var el=$('#tl');el.scrollBy({left:d*250,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+$('#tlprev').onclick=function(){tlGo(-1)};$('#tlnext').onclick=function(){tlGo(1)};
+$('#tl').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){tlGo(1);e.preventDefault()}else if(e.key==='ArrowLeft'){tlGo(-1);e.preventDefault()}});
+
+/* ---------- 3. pixeli ---------- */
+var HEART=['01100110','11111111','11111111','11111111','01111110','00111100','00011000','00000000'];
+var pv=[],showN=true,LV=[0,85,170,255];
+function pxInit(){pv=[];HEART.forEach(function(r){r.split('').forEach(function(c){pv.push(c==='1'?255:0)})})}
+function pxDraw(){
+  $('#px').innerHTML=pv.map(function(v,i){return '<button type="button" data-i="'+i+'" aria-label="Pixel '+(i+1)+', valoare '+v+'" style="background:rgb('+v+','+v+','+v+');color:'+(v>127?'#000':'#fff')+'">'+(showN?v:'')+'</button>'}).join('');
+}
+$('#px').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i;pv[i]=LV[(LV.indexOf(pv[i])+1)%4];pxDraw()};
+$('#pxn').onclick=function(){showN=!showN;pxDraw()};
+$('#pxr').onclick=function(){pxInit();pxDraw()};
+pxInit();pxDraw();
+
+/* ---------- 3. aspirator ---------- */
+var ROOM=['..............','..##......##..','..##..........','..........#...','....####..#...','..............','..#.......##..','..#...........','..............'];
+var RW=14,RH=9,VMAX=500,DX=[0,1,0,-1],DY=[-1,0,1,0],vac=null,vtimer=null,vcells=[],vfree=0;
+ROOM.forEach(function(r){vfree+=r.replace(/#/g,'').length});
+$('#room').innerHTML=ROOM.join('').split('').map(function(c){return '<div class="cell'+(c==='#'?' w':'')+'"></div>'}).join('');
+vcells=$$('#room .cell');
+function vfreeAt(x,y){return x>=0&&y>=0&&x<RW&&y<RH&&ROOM[y][x]!=='#'}
+function vReset(){vStop();vac={x:0,y:0,d:1,steps:0,clean:{'0,0':1},n:1};vDraw()}
+function vDraw(){
+  vcells.forEach(function(c,i){var x=i%RW,y=Math.floor(i/RW);if(ROOM[y][x]==='#')return;c.className='cell'+(vac.clean[x+','+y]?' c':'')+((vac.x===x&&vac.y===y)?' r':'')});
+  var pct=Math.round(vac.n/vfree*100);
+  $('#vstats').innerHTML='Pași: <b class="mono">'+vac.steps+'</b> / '+VMAX+'<br>Curățat: <b class="mono">'+pct+'%</b>'+(vac.steps>=VMAX?'<br><b>Gata.</b> Schimbă regula și compară.':'');
+}
+function vStep(){
+  var rule=$('#vrule').value,nx=vac.x+DX[vac.d],ny=vac.y+DY[vac.d];
+  if(!vfreeAt(nx,ny)){
+    if(rule==='a'){vac.d=(vac.d+1)%4}
+    else{var o=[0,1,2,3].filter(function(d){return vfreeAt(vac.x+DX[d],vac.y+DY[d])});vac.d=o[Math.floor(Math.random()*o.length)]}
+  }else{vac.x=nx;vac.y=ny;var k=nx+','+ny;if(!vac.clean[k]){vac.clean[k]=1;vac.n++}}
+  vac.steps++;vDraw();if(vac.steps>=VMAX)vStop();
+}
+function vStop(){if(vtimer){clearInterval(vtimer);vtimer=null}$('#vgo').textContent='Pornește'}
+$('#vgo').onclick=function(){
+  if(vtimer){vStop();return}
+  if(vac.steps>=VMAX)vReset();
+  $('#vgo').textContent='Pauză';vtimer=setInterval(vStep,45);
+};
+$('#vreset').onclick=vReset;
+$('#vrule').onchange=vReset;
+vReset();
+
+/* ---------- 4. laborator de antrenare ---------- */
+var L={w1:0,w2:0,b:0,ep:0,hist:[],tr:[],te:[]};
+function mkData(n){var a=[];for(var i=0;i<n;i++){var t=i%2,cx=t?0.69:0.31,cy=t?0.66:0.35;a.push({x:clamp(cx+gauss()*0.13,0.03,0.97),y:clamp(cy+gauss()*0.13,0.03,0.97),t:t})}return a}
+function lReset(){L.w1=(Math.random()*4-2);L.w2=(Math.random()*4-2);L.b=(Math.random()*2-1);L.ep=0;L.hist=[];lPush()}
+function lNew(){L.tr=mkData(40);L.te=mkData(24);lReset()}
+function lPred(p){return sig(L.w1*p.x+L.w2*p.y+L.b)}
+function lossAcc(set){var l=0,ok=0;set.forEach(function(p){var q=clamp(lPred(p),1e-6,1-1e-6);l+=-(p.t*Math.log(q)+(1-p.t)*Math.log(1-q));if((q>0.5)===(p.t===1))ok++});return [l/set.length,ok/set.length]}
+function lPush(){L.hist.push(lossAcc(L.tr)[0])}
+function lStep(){
+  var lr=+$('#lr').value,g1=0,g2=0,gb=0,n=L.tr.length;
+  L.tr.forEach(function(p){var e=lPred(p)-p.t;g1+=e*p.x;g2+=e*p.y;gb+=e});
+  L.w1-=lr*g1/n;L.w2-=lr*g2/n;L.b-=lr*gb/n;L.ep++;lPush();
+}
+function lRender(){
+  var X=function(v){return 40+v*350},Y=function(v){return 360-v*350};
+  var s='<defs><clipPath id="clp"><rect x="40" y="10" width="350" height="350"/></clipPath></defs>';
+  var N=18,cs=350/N;
+  for(var i=0;i<N;i++)for(var j=0;j<N;j++){
+    var p=sig(L.w1*(i+.5)/N+L.w2*(j+.5)/N+L.b),bad=p>.5,op=(.1+.5*Math.abs(p-.5)*2).toFixed(2);
+    s+='<rect x="'+(40+i*cs).toFixed(1)+'" y="'+(360-(j+1)*cs).toFixed(1)+'" width="'+(cs+.5).toFixed(1)+'" height="'+(cs+.5).toFixed(1)+'" fill="'+(bad?'var(--accent)':'var(--teal)')+'" opacity="'+op+'"/>';
+  }
+  s+='<rect x="40" y="10" width="350" height="350" fill="none" stroke="var(--line)" stroke-width="2"/>';
+  if(Math.abs(L.w2)>1e-4){var ya=-(L.w1*-0.5+L.b)/L.w2,yb=-(L.w1*1.5+L.b)/L.w2;s+='<line clip-path="url(#clp)" x1="'+X(-0.5)+'" y1="'+Y(ya)+'" x2="'+X(1.5)+'" y2="'+Y(yb)+'" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/>'}
+  else if(Math.abs(L.w1)>1e-4){var xv=-L.b/L.w1;s+='<line clip-path="url(#clp)" x1="'+X(xv)+'" y1="10" x2="'+X(xv)+'" y2="360" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/>'}
+  function pt(p,test){
+    var cx=X(p.x),cy=Y(p.y),col=p.t?'var(--accent)':'var(--teal)';
+    var fill=test?'var(--surface)':col,stroke=test?col:'var(--line)',sw=test?3.5:2;
+    return p.t?'<rect x="'+(cx-6.5)+'" y="'+(cy-6.5)+'" width="13" height="13" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+  }
+  L.tr.forEach(function(p){s+=pt(p,false)});L.te.forEach(function(p){s+=pt(p,true)});
+  s+='<text x="215" y="392" text-anchor="middle" font-size="14">cât de maro e →</text><text x="14" y="185" text-anchor="middle" font-size="14" transform="rotate(-90 14 185)">cât de moale e →</text>';
+  $('#lab').innerHTML=s;
+
+  var a=lossAcc(L.tr),b=lossAcc(L.te);
+  $('#lstats').innerHTML=
+   '<div class="tile"><b>Epoca</b><span class="mono">'+L.ep+'</span></div>'+
+   '<div class="tile"><b>Eroare (loss)</b><span class="mono">'+a[0].toFixed(3)+'</span></div>'+
+   '<div class="tile"><b>Corect pe train</b><span class="mono">'+Math.round(a[1]*100)+'%</span></div>'+
+   '<div class="tile"><b>Corect pe test</b><span class="mono">'+Math.round(b[1]*100)+'%</span></div>'+
+   '<div class="tile" style="grid-column:1/-1"><b>Parametrii lui Robi</b><span class="mono">w1 = '+L.w1.toFixed(2)+' · w2 = '+L.w2.toFixed(2)+' · b = '+L.b.toFixed(2)+'</span></div>';
+  var h=L.hist,mx=Math.max.apply(null,h.slice(-400).concat([0.01])),sub=h.slice(-400),pts='';
+  sub.forEach(function(v,i){pts+=(sub.length>1?(i/(sub.length-1))*210:0).toFixed(1)+','+(50-clamp(v/mx)*44).toFixed(1)+' '});
+  $('#spark').innerHTML='<line x1="4" y1="52" x2="216" y2="52" stroke="var(--line)"/><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  var lr=+$('#lr').value,msg;
+  if(L.ep===0)msg='Robi n-a învățat nimic încă. Linia punctată e aleasă la întâmplare. Apasă <b>Un pas</b> sau <b>Antrenează singur</b>.';
+  else if(lr>=5&&a[0]>0.6)msg='Pașii sunt prea mari: linia sare dintr-o parte în alta și nu se așază. Micșorează rata de învățare.';
+  else if(b[1]<0.7)msg='Încă greșește mult. Linia se mișcă la fiecare pas ca eroarea să scadă.';
+  else if(b[1]<0.9)msg='Se apropie. Observă cum scade eroarea la fiecare epocă.';
+  else msg='Robi sortează bine chiar și merele pe care nu le-a văzut (cele goale). O mică greșeală e normală: unele mere sunt la granița dintre bun și stricat.';
+  $('#lmsg').innerHTML=msg;
+}
+var ltimer=null;
+function lAutoToggle(){
+  if(ltimer){clearInterval(ltimer);ltimer=null;$('#lauto').textContent='Antrenează singur';return}
+  $('#lauto').textContent='Pauză';
+  ltimer=setInterval(function(){for(var i=0;i<3;i++)lStep();lRender();if(L.ep>=1500)lAutoToggle()},80);
+}
+$('#lstep').onclick=function(){lStep();lRender()};
+$('#lauto').onclick=lAutoToggle;
+$('#lreset').onclick=function(){lReset();lRender()};
+$('#lnew').onclick=function(){lNew();lRender()};
+$('#lr').oninput=function(){$('#lrv').textContent=(+$('#lr').value).toFixed(1);lRender()};
+$('#lrv').textContent='1.0';
+lNew();lRender();
+
+/* calculator epoci */
+function ep2(){
+  var n=+$('#e1').value,b=+$('#e2').value,e=+$('#e3').value,it=Math.ceil(n/b);
+  $('#e1v').textContent=n;$('#e2v').textContent=b;$('#e3v').textContent=e;
+  $('#er').innerHTML='O epocă = <b>'+it+'</b> iterații ('+n+' ÷ '+b+'). Pentru '+e+' epoci: <b>'+(it*e)+'</b> ajustări ale parametrilor.';
+}
+['#e1','#e2','#e3'].forEach(function(s){$(s).oninput=ep2});ep2();
+
+/* grafic supraînvățare */
+var trf=function(e){return .03+.95*Math.exp(-e/16)},vaf=function(e){return .18+.8*Math.exp(-e/9)+(e>35?.0045*(e-35):0)};
+var best=0;for(var q=0;q<=100;q++)if(vaf(q)<vaf(best))best=q;
+function chart(){
+  var e=+$('#ep').value,X=function(v){return 50+v*5.6},Y=function(v){return 240-v*205},a='',b='';
+  $('#ev').textContent=e;
+  for(var i=0;i<=100;i++){a+=X(i).toFixed(1)+','+Y(trf(i)).toFixed(1)+' ';b+=X(i).toFixed(1)+','+Y(vaf(i)).toFixed(1)+' '}
+  $('#ch').innerHTML='<line x1="50" y1="240" x2="615" y2="240" stroke="var(--muted)" stroke-width="2"/><line x1="50" y1="20" x2="50" y2="240" stroke="var(--muted)" stroke-width="2"/>'+
+   '<polyline points="'+a+'" fill="none" stroke="var(--teal)" stroke-width="4"/><polyline points="'+b+'" fill="none" stroke="var(--accent)" stroke-width="4"/>'+
+   '<line x1="'+X(best)+'" y1="20" x2="'+X(best)+'" y2="240" stroke="var(--good)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(X(best)+6)+'" y="34" font-size="13" style="fill:var(--good);font-weight:800">oprire ideală</text>'+
+   '<line x1="'+X(e)+'" y1="20" x2="'+X(e)+'" y2="240" stroke="var(--ink)" opacity=".45"/>'+
+   '<circle cx="'+X(e)+'" cy="'+Y(trf(e))+'" r="7" fill="var(--teal)" stroke="var(--line)" stroke-width="2"/><circle cx="'+X(e)+'" cy="'+Y(vaf(e))+'" r="7" fill="var(--accent)" stroke="var(--line)" stroke-width="2"/>'+
+   '<text x="332" y="272" text-anchor="middle" font-size="13">epoci →</text><text x="14" y="130" font-size="13" text-anchor="middle" transform="rotate(-90 14 130)">eroare →</text>'+
+   '<text x="520" y="'+(Y(trf(90))-8)+'" font-size="13" style="fill:var(--teal-ink);font-weight:800">train</text><text x="520" y="'+(Y(vaf(90))-8)+'" font-size="13" style="fill:var(--accent-ink);font-weight:800">validare</text>';
+  var z=e<best-12?'<b>Subînvățare:</b> încă nu a prins regula, ambele erori sunt mari.':e<=best+8?'<b>Zona bună:</b> ambele erori sunt mici și apropiate.':'<b>Supraînvățare:</b> pe train merge tot mai bine, dar pe date noi greșește tot mai mult.';
+  $('#et').innerHTML='Train: <b class="mono">'+trf(e).toFixed(2)+'</b> · Validare: <b class="mono">'+vaf(e).toFixed(2)+'</b><br>'+z;
+}
+$('#ep').oninput=chart;chart();
+
+/* ---------- 5. masini ---------- */
+var LOOP=[
+ ['1 · Senzori','Camere, radar, lidar și GPS măsoară mediul. Rezultatul sunt doar numere: pixeli și puncte 3D.','Hardware'],
+ ['2 · Percepție','Rețele neuronale găsesc obiectele («pieton, la 14 m, lângă bordură») și etichetează fiecare pixel: drum, bandă, trotuar.','Deep learning'],
+ ['3 · Predicție','Un model estimează mai multe traiectorii posibile pentru fiecare pieton și mașină, fiecare cu o probabilitate.','Deep learning'],
+ ['4 · Planificare','Se generează trasee candidate. Fiecare primește un cost (risc, reguli încălcate, zdruncinături), iar mașina alege traseul cel mai ieftin.','Optimizare, uneori și părți învățate'],
+ ['5 · Control','Traseul devine comenzi: unghi de volan, accelerație, frână, recalculate de zeci de ori pe secundă.','Matematică clasică, nu ML']
+];
+$('#loop').innerHTML=LOOP.map(function(s,i){return '<button class="tab" type="button" data-i="'+i+'" aria-selected="false">'+s[0]+'</button>'+(i<LOOP.length-1?'<span class="arrow">→</span>':'')}).join('');
+function showLoop(i){
+  $$('#loop .tab').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.i===i))});
+  var s=LOOP[i];$('#loopd').innerHTML='<b>'+s[0]+'</b><p style="margin:.3rem 0">'+s[1]+'</p><span class="pill'+(i===4||i===0?'':' t')+'">Cum e făcut: '+s[2]+'</span>';
+}
+$('#loop').onclick=function(e){var b=e.target.closest('.tab');if(b)showLoop(+b.dataset.i)};
+showLoop(1);
+
+var CON=[
+ ['Zi senină',95,85,95,'Condiții ușoare: toți senzorii merg bine.'],
+ ['Noapte',55,85,95,'Camera vede puțin; radarul și lidarul nu depind de lumină.'],
+ ['Ceață deasă',30,85,45,'Camera și lidarul sunt încurcate de picăturile din aer. Radarul trece prin ceață.'],
+ ['Ploaie torențială',45,80,55,'Picăturile încurcă și camera, și lidarul. Radarul rămâne destul de bun.'],
+ ['Soare în ochi',40,85,90,'Soarele orbește camera, dar nu și radarul sau lidarul.'],
+ ['Zăpadă',40,75,40,'Zăpada ascunde marcajele și încurcă camera și lidarul.']
+];
+$('#contabs').innerHTML=CON.map(function(c,i){return '<button class="tab" role="tab" type="button" data-i="'+i+'">'+c[0]+'</button>'}).join('');
+function showCon(i){
+  $$('#contabs .tab').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.i===i))});
+  var c=CON[i],fus=Math.round(100*(1-(1-c[1]/100)*(1-c[2]/100)*(1-c[3]/100)));
+  function row(n,v,cls){return '<div class="bar'+(cls==='win'?' win':'')+'"><span>'+n+'</span><div class="track"><div class="fill'+(cls==='win'?'':(cls||''))+'" style="width:'+v+'%"></div></div><span>'+v+'</span></div>'}
+  $('#sens').innerHTML=row('Cameră',c[1],'o')+row('Radar',c[2],'s')+row('Lidar',c[3],'')+row('Toți împreună',fus,'win')+'<p style="margin:.6rem 0 0"><b>De ce:</b> '+c[4]+'</p>';
+}
+$('#contabs').onclick=function(e){var b=e.target.closest('.tab');if(b)showCon(+b.dataset.i)};
+showCon(2);
+
+function plan(){
+  var p=+$('#pp').value/100,c=[['A · Continuă la viteza actuală',100*p],['B · Frânează ușor',10+60*p],['C · Frânează puternic',35+5*p]],m=Math.min.apply(null,c.map(function(x){return x[1]}));
+  $('#pv').textContent=Math.round(p*100);
+  var win=c.filter(function(x){return x[1]===m})[0][0];
+  var cmd={A:'accelerator menținut, frână 0%',B:'frână 25%, volan 0°',C:'frână 80%, volan 0°'}[win.charAt(0)];
+  $('#pb').innerHTML=c.map(function(x){return '<div class="bar'+(x[1]===m?' win':'')+'" style="grid-template-columns:minmax(150px,220px) 1fr 3.2rem"><span>'+x[0]+'</span><div class="track"><div class="fill'+(x[1]===m?'':' o')+'" style="width:'+Math.min(100,x[1])+'%"></div></div><span>'+Math.round(x[1])+'</span></div>'}).join('')+
+   '<p style="margin-bottom:0"><b>Alege:</b> '+win+'. <span class="muted">Comandă pentru control: '+cmd+'.</span></p>';
+}
+$('#pp').oninput=plan;plan();
+
+var LVL=[
+ ['0','Fără automatizare','Omul face tot. Mașina cel mult avertizează.'],
+ ['1','Asistență','Mașina ajută cu un singur lucru, de exemplu menținerea vitezei sau a benzii. Omul face restul.'],
+ ['2','Automatizare parțială','Mașina ține volanul și viteza, dar șoferul trebuie să fie atent tot timpul și să poată interveni.'],
+ ['3','Automatizare condiționată','Mașina conduce în anumite situații, iar omul preia controlul când i se cere.'],
+ ['4','Automatizare înaltă','Fără șofer, dar doar în zone sau condiții stabilite, de exemplu într-un oraș cartografiat.'],
+ ['5','Automatizare completă','Fără șofer, oriunde și oricând. Încă un obiectiv, nu realitate.']
+];
+$('#lvtabs').innerHTML=LVL.map(function(l,i){return '<button class="tab" role="tab" type="button" data-i="'+i+'">Nivel '+l[0]+'</button>'}).join('');
+function showLvl(i){
+  $$('#lvtabs .tab').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.i===i))});
+  var l=LVL[i];$('#lvd').innerHTML='<b>Nivel '+l[0]+' · '+l[1]+'</b><p style="margin:.3rem 0 0">'+l[2]+'</p>';
+}
+$('#lvtabs').onclick=function(e){var b=e.target.closest('.tab');if(b)showLvl(+b.dataset.i)};
+showLvl(2);
+
+/* ---------- 6. chatbot cu reguli ---------- */
+var RULES=[
+ {k:['salut','buna','hei','hello'],a:'Salut! Eu sunt Robi, robotul tău de laborator.'},
+ {k:['nume','cheama'],a:'Mă cheamă Robi. Tu cum te cheamă?'},
+ {k:['robot'],a:'Un robot simte cu senzori, gândește cu un program sau un model și acționează cu motoare.'},
+ {k:['masina','autonom'],a:'Mașinile autonome folosesc senzori, rețele neuronale pentru percepție și matematică pentru control.'},
+ {k:['invat','ml'],a:'Eu nu învăț: am doar reguli scrise de om. Un chatbot ML ar învăța din exemple.'}
+];
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function reply(t){
+  var toks=norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+  for(var i=0;i<RULES.length;i++){var r=RULES[i];for(var j=0;j<r.k.length;j++){for(var m=0;m<toks.length;m++){if(toks[m].indexOf(r.k[j])===0)return {a:r.a,why:'regula «'+r.k[j]+'»'}}}}
+  return {a:'Nu am nicio regulă pentru asta. Poți să-mi adaugi una în dreapta!',why:'nicio regulă potrivită'};
+}
+function addMsg(who,txt,why){var d=document.createElement('div');d.className='msg'+(who==='me'?' me':'');d.innerHTML=esc(txt)+(why?'<small>'+esc(why)+'</small>':'');$('#chat').appendChild(d);$('#chat').scrollTop=$('#chat').scrollHeight}
+function drawRules(){$('#rules').innerHTML=RULES.map(function(r){return '<span>'+esc(r.k.join(' / '))+' → …</span>'}).join('')}
+addMsg('bot','Salut! Încearcă să scrii «salut», «robot» sau «mașină».','mesaj de start');
+$('#cform').onsubmit=function(e){e.preventDefault();var v=$('#cin').value.trim();if(!v)return;addMsg('me',v);var r=reply(v);addMsg('bot',r.a,'Folosit: '+r.why);$('#cin').value=''};
+$('#rform').onsubmit=function(e){e.preventDefault();var k=norm($('#rk').value.trim()).replace(/[^a-z0-9]/g,''),a=$('#ra').value.trim();if(!k||!a)return;RULES.unshift({k:[k],a:a});drawRules();$('#rk').value='';$('#ra').value='';addMsg('bot','Am învățat o regulă nouă: «'+k+'». Încearcă-o!','regulă adăugată de tine')};
+drawRules();
+$('#copy').onclick=function(){
+  var t=$('#py').textContent,btn=$('#copy');
+  function fallback(){var r=document.createRange();r.selectNodeContents($('#py'));var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selectat: apasă Ctrl+C'}
+  try{navigator.clipboard.writeText(t).then(function(){btn.textContent='Copiat'},fallback)}catch(e){fallback()}
+};
+
+/* ---------- 6. model bigramă ---------- */
+var SAMPLE='Robotul învață din exemple. Robotul vede o poză și ghicește ce este în ea. Robotul greșește la început. Robotul se corectează după fiecare greșeală. Mașina conduce singură pe șosea. Mașina vede pietonii cu camere și lidar. Pietonul traversează pe zebră. Mașina frânează când pietonul traversează. Chatbotul învață din texte. Chatbotul ghicește cuvântul următor. Chatbotul răspunde la întrebări despre roboți. Roboții ajută oamenii să lucreze mai repede.';
+var BG=null;
+$('#corpus').value=SAMPLE;
+function bTrain(){
+  var txt=$('#corpus').value,sents=txt.split(/[.!?\n]+/).map(function(s){return s.trim()}).filter(Boolean),m=Object.create(null),vocab=Object.create(null),pairs=0,nv=0;
+  sents.forEach(function(s){
+    var w=['^'].concat(s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,' ').split(/\s+/).filter(Boolean),['$']);
+    for(var i=0;i<w.length-1;i++){
+      if(!m[w[i]])m[w[i]]=Object.create(null);
+      m[w[i]][w[i+1]]=(m[w[i]][w[i+1]]||0)+1;pairs++;
+    }
+    w.forEach(function(x){if(x!=='^'&&x!=='$'&&!vocab[x]){vocab[x]=1;nv++}});
+  });
+  BG=m;
+  $('#bstats').innerHTML=sents.length?'Antrenat pe <b>'+sents.length+'</b> propoziții · <b>'+nv+'</b> cuvinte diferite · <b>'+pairs+'</b> perechi cuvânt → cuvânt numărate.':'Scrie un text cu cel puțin o propoziție.';
+  bNext();$('#bout').innerHTML='';
+}
+function bNext(){
+  var w=$('#bw').value.trim().toLowerCase(),row=BG&&BG[w];
+  if(!BG||!w){$('#bnext').innerHTML='';return}
+  if(!row){$('#bnext').innerHTML='<p class="muted">Modelul n-a văzut cuvântul «'+esc(w)+'» în text.</p>';return}
+  var tot=0,arr=[];for(var k in row){tot+=row[k];arr.push([k,row[k]])}
+  arr.sort(function(a,b){return b[1]-a[1]});
+  $('#bnext').innerHTML=arr.slice(0,6).map(function(x,i){var pc=Math.round(x[1]/tot*100);return '<div class="bar'+(i===0?' win':'')+'" style="grid-template-columns:minmax(90px,140px) 1fr 3.2rem"><span>'+(x[0]==='$'?'(sfârșit)':esc(x[0]))+'</span><div class="track"><div class="fill" style="width:'+pc+'%"></div></div><span>'+pc+'%</span></div>'}).join('');
+}
+function bPick(row){var tot=0,k;for(k in row)tot+=row[k];var r=Math.random()*tot;for(k in row){r-=row[k];if(r<=0)return k}return '$'}
+function bGen(){
+  if(!BG||!BG['^']){$('#bout').innerHTML='Antrenează mai întâi modelul.';return}
+  var out=[];
+  for(var n=0;n<3;n++){
+    var cur='^',words=[];
+    for(var i=0;i<14;i++){cur=bPick(BG[cur]);if(cur==='$')break;words.push(cur);if(!BG[cur])break}
+    out.push(words.length?words[0].charAt(0).toUpperCase()+words.join(' ').slice(1)+'.':'…');
+  }
+  $('#bout').innerHTML=out.map(function(s){return '<p style="margin:.2rem 0">'+esc(s)+'</p>'}).join('');
+}
+$('#btrain').onclick=bTrain;
+$('#bsample').onclick=function(){$('#corpus').value=SAMPLE;bTrain()};
+$('#bw').oninput=bNext;
+$('#bgen').onclick=bGen;
+bTrain();
+
+/* ---------- quiz ---------- */
+var Q=[
+ ['Robotul își găsește singur regulile din mii de exemple cu răspuns corect. Ce este?',['AI cu reguli scrise de om','Machine learning','Un program fără AI'],1,'Machine learning înseamnă să înveți din exemple, nu din reguli scrise de mână.'],
+ ['Ce înseamnă «deep» în deep learning?',['Rețeaua are multe straturi puse unul după altul','Rețeaua e ascunsă adânc în calculator','Rețeaua învață mai încet'],0,'Deep = adânc: multe straturi. Fiecare strat construiește peste cel dinainte.'],
+ ['La ce folosește setul de test?',['Ajustează parametrii în timpul antrenării','Dă nota finală onestă, folosit o singură dată','E același lucru cu setul de train'],1,'Dacă robotul vede testul în timpul învățării, nota nu mai e de încredere.'],
+ ['Eroarea pe train scade, dar pe validare crește. Ce se întâmplă?',['Subînvățare','Totul e perfect','Supraînvățare (overfitting)'],2,'Robotul memorează exemplele în loc să înțeleagă regula. Se oprește antrenarea mai devreme (early stopping).'],
+ ['De ce are o mașină autonomă mai mulți senzori?',['Se completează: ce scapă unuia, prinde altul','Pentru că arată mai bine','Ca să fie mai grea'],0,'Fuziunea senzorilor acoperă punctele slabe ale fiecăruia.'],
+ ['Care modul al mașinii transformă traseul ales în unghi de volan și frână?',['Percepția','Predicția','Controlul'],2,'Percepția recunoaște, predicția estimează ce vor face ceilalți, controlul execută.'],
+ ['Ce face, în esență, un model de limbaj când «răspunde»?',['Caută răspunsul într-un dicționar de reguli','Alege pe rând următorul cuvânt, după probabilități','Copiază un răspuns de pe internet'],1,'Modelul prezice următoarea bucată de text, iar răspunsul se formează pas cu pas.'],
+ ['Rata de învățare e prea mare. Ce se poate întâmpla?',['Robotul învață instant','Nu se întâmplă nimic','Linia sare de colo-colo și nu se așază'],2,'Pașii prea mari trec peste valea erorii minime, ca în laboratorul tău.']
+];
+var qpts=0,qans=0;
+$('#qz').innerHTML=Q.map(function(q,i){return '<p style="margin-bottom:.2rem"><b>'+(i+1)+'. '+q[0]+'</b></p><div data-q="'+i+'">'+q[1].map(function(o,j){return '<button class="opt" type="button" data-a="'+j+'">'+o+'</button>'}).join('')+'</div><p class="muted" id="f'+i+'" style="margin-top:0"></p>'}).join('');
+$('#qz').onclick=function(e){
+  var b=e.target.closest('.opt');if(!b||b.parentNode.dataset.done)return;
+  var box=b.parentNode,i=+box.dataset.q,ok=+b.dataset.a===Q[i][2];
+  box.dataset.done='1';b.classList.add(ok?'ok':'no');if(ok)qpts++;else box.children[Q[i][2]].classList.add('ok');
+  qans++;$('#f'+i).textContent=Q[i][3];
+  var msg=qans===Q.length?(qpts>=7?' Ești gata să-l antrenezi pe Robi!':qpts>=5?' Foarte bine! Mai reciti capitolele la care ai greșit.':' Bun început! Reia experimentele și încearcă din nou.'):'';
+  $('#qs').textContent='Scor: '+qpts+' din '+qans+(qans===Q.length?' (final).':'')+msg;
+};
+})();
+</script>
+
+<script>
+(function(){
+var T=[
+{t:'Neutru',q:'Explică-mi pe scurt ce înseamnă un 5 la test.',a:'Un 5 arată că o parte din materie nu e încă înțeleasă. Recitește testul, găsește greșelile și reia lecțiile respective.'},
+{t:'Empatic',q:'Răspunde cald, ca un coleg înțelegător, în 3 propoziții, fără predici.',a:'Îmi pare rău, sigur te simți dezamăgit. Un 5 nu spune cât ești de capabil, ci doar că ceva nu s-a legat încă. Hai să vedem împreună ce a fost greu.'},
+{t:'Motivant',q:'Răspunde energic, scurt, cu un plan de 2 pași.',a:'Se poate recupera! Pasul 1: alege două greșeli și înțelege-le azi. Pasul 2: rezolvă 3 exerciții la fel. Data viitoare ești cu un pas înainte.'}
+];
+var tabs=document.getElementById('tonetabs');
+if(!tabs)return;
+function show(k){
+  Array.prototype.forEach.call(tabs.children,function(b,i){b.setAttribute('aria-selected',String(i===k))});
+  document.getElementById('toneq').textContent=T[k].q;
+  document.getElementById('tonea').textContent=T[k].a;
+}
+T.forEach(function(x,i){var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.textContent=x.t;b.onclick=function(){show(i)};tabs.appendChild(b)});
+show(0);
+})();
+</script>
+</body></html>
