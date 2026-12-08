@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cum învață și cum vede inteligența artificială?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--primary:#2563eb;--primary-light:#dbeafe;--accent:#7c3aed;--success:#059669;--success-bg:#d1fae5;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--radius:16px;--shadow:0 4px 20px rgba(0,0,0,.06);--shadow-lg:0 10px 40px rgba(0,0,0,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:.6rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.topbar a{color:var(--primary);font-weight:600;text-decoration:none;font-size:.9rem}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent));width:0;z-index:60}
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,#4c1d95 60%,#7c3aed 100%);color:#fff;padding:4rem 1.5rem 4.5rem;text-align:center}
+.hero-content{max-width:820px;margin:0 auto}
+.badge{display:inline-block;background:rgba(255,255,255,.15);padding:.4rem 1.1rem;border-radius:999px;font-size:.9rem;font-weight:600;margin-bottom:1.2rem;border:1px solid rgba(255,255,255,.25)}
+.hero h1{font-size:clamp(1.9rem,5vw,3.2rem);font-weight:800;line-height:1.15;margin-bottom:.9rem}
+.hero p{font-size:1.15rem;opacity:.92;margin-bottom:1.8rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#1e3a8a;font-weight:700;padding:.85rem 1.7rem;border-radius:12px;text-decoration:none;transition:all .2s;border:none;cursor:pointer;font-size:1rem;font-family:inherit;box-shadow:0 8px 25px rgba(0,0,0,.15)}
+.btn:hover{transform:translateY(-3px)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-small{padding:.55rem 1.1rem;font-size:.9rem;box-shadow:none}
+.container{max-width:960px;margin:0 auto;padding:0 1.2rem}
+section{padding:3.2rem 0;border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:none}
+.part{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.3rem}
+h2{font-size:1.65rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:.65rem}
+h2 .num{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;flex-shrink:0}
+h3{font-size:1.2rem;font-weight:700;margin:1.7rem 0 .8rem;color:#1e40af}
+p{margin-bottom:.85rem;color:#334155}
+.lead{font-size:1.08rem;color:#1e293b}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.card h4{font-size:1.02rem;font-weight:700;margin-bottom:.3rem}
+.card p{font-size:.92rem;margin-bottom:0;color:var(--muted)}
+.card .ico{font-size:2rem;margin-bottom:.3rem}
+.card .how{font-size:.85rem;margin-top:.5rem;color:#475569;border-top:1px dashed var(--border);padding-top:.5rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.1rem;margin:1.3rem 0}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.3rem 0}
+.tip{background:var(--primary-light);border-left:4px solid var(--primary);border-radius:0 12px 12px 0;padding:1rem 1.3rem;margin:1.3rem 0}
+.tip strong{color:var(--primary)}
+.curiosity{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #fbbf24;border-radius:var(--radius);padding:1.1rem 1.3rem;margin:1.3rem 0;display:flex;gap:.9rem;align-items:flex-start}
+.curiosity .emoji{font-size:1.7rem}
+.curiosity strong{color:#92400e}
+.warn{background:#fee2e2;border:1px solid #fca5a5;border-radius:var(--radius);padding:1.1rem 1.3rem;margin:1.3rem 0;display:flex;gap:.9rem}
+.warn strong{color:#991b1b}
+.say{background:#f1f5f9;border:1px dashed #94a3b8;border-radius:12px;padding:.8rem 1.1rem;margin:1.2rem 0;font-size:.92rem}
+.say summary{cursor:pointer;font-weight:700;color:#475569}
+.say p{margin:.6rem 0 0;font-size:.92rem}
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-top:1.2rem}
+.agenda a{display:block;background:#fff;border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;text-decoration:none;color:var(--text);box-shadow:var(--shadow);transition:transform .2s}
+.agenda a:hover{transform:translateY(-3px)}
+.agenda b{display:block;color:var(--primary);font-size:.8rem}
+.agenda span{font-weight:700;font-size:.95rem}
+.flow-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem;margin:1.1rem 0;box-shadow:var(--shadow)}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.flow-item{background:#f1f5f9;border-radius:11px;padding:.6rem 1rem;font-weight:600;font-size:.92rem;text-align:center}
+.flow-item.blue{background:#dbeafe;color:#1e40af}
+.flow-item.green{background:#d1fae5;color:#065f46}
+.flow-item.red{background:#fee2e2;color:#991b1b}
+.flow-arrow{color:#94a3b8;font-size:1.25rem}
+.nested{position:relative;max-width:460px;height:300px;margin:1.5rem auto}
+.nested div{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;text-align:center;font-weight:700;display:flex;justify-content:flex-start;align-items:flex-start;padding-top:.7rem}
+.n1{width:100%;height:100%;bottom:0;background:#e2e8f0;color:#334155}
+.n2{width:72%;height:72%;bottom:0;background:#bfdbfe;color:#1e40af}
+.n3{width:44%;height:44%;bottom:0;background:#c4b5fd;color:#4c1d95}
+.steps{counter-reset:s;list-style:none;margin:1rem 0}
+.steps li{counter-increment:s;position:relative;padding:.7rem 1rem .7rem 3.2rem;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:.6rem}
+.steps li::before{content:counter(s);position:absolute;left:.9rem;top:.7rem;width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.lab{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin:1.4rem 0;box-shadow:var(--shadow)}
+.lab h3{margin-top:0;text-align:center}
+.lab .hint{text-align:center;color:var(--muted);font-size:.88rem}
+.rgb-controls{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:1.1rem;align-items:end}
+@media(max-width:700px){.rgb-controls{grid-template-columns:1fr}}
+.slider-group label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
+.slider-group input{width:100%;accent-color:var(--primary)}
+.color-preview{width:95px;height:95px;border-radius:14px;border:3px solid #e2e8f0;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.rgb-value{font-family:monospace;font-size:1.1rem;text-align:center;margin-top:.9rem;color:var(--primary);font-weight:600}
+.swatches{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-top:.9rem}
+.swatch{width:40px;height:40px;border-radius:9px;cursor:pointer;border:2px solid #cbd5e1}
+.swatch:hover{transform:scale(1.12);border-color:#0f172a}
+.pix{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:380px;margin:1rem auto;background:#94a3b8;padding:2px;border-radius:8px}
+.pix button{aspect-ratio:1;border:none;cursor:pointer;font-family:monospace;font-size:.72rem;font-weight:700}
+.pix button.on{background:#0f172a;color:#0f172a}
+.pix button.off{background:#fff;color:#fff}
+.pix.nums button.on{color:#fff}
+.pix.nums button.off{color:#0f172a}
+.toggle{display:flex;justify-content:center;gap:.5rem;margin:.5rem 0}
+.plot{width:100%;max-width:560px;display:block;margin:.5rem auto;background:#f8fafc;border-radius:12px;border:1px solid var(--border);cursor:crosshair}
+.conf-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.55rem}
+.conf-label{width:70px;font-weight:600;font-size:.92rem}
+.conf-bar{flex:1;height:26px;background:#f1f5f9;border-radius:7px;overflow:hidden}
+.conf-fill{height:100%;border-radius:7px;display:flex;align-items:center;padding-left:.65rem;font-size:.78rem;font-weight:700;color:#fff;min-width:2.5rem;transition:width .4s}
+.net{width:100%;max-width:640px;display:block;margin:1rem auto}
+.level{display:flex;gap:1rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.4rem;box-shadow:var(--shadow)}
+.level .e{width:70px;height:70px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#ede9fe);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0}
+.level-arrow{text-align:center;color:#94a3b8;font-size:1.3rem}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin:1rem 0;font-size:.92rem}
+th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#eff6ff;color:#1e40af}
+.quiz-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;margin-bottom:.9rem;box-shadow:var(--shadow)}
+.quiz-card h4{margin-bottom:.8rem;font-size:1rem}
+.options{display:flex;flex-direction:column;gap:.45rem}
+.option{background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;padding:.7rem .95rem;cursor:pointer;text-align:left;font-size:.95rem;font-family:inherit;color:var(--text)}
+.option:hover{border-color:var(--primary);background:var(--primary-light)}
+.option.selected{border-color:var(--primary);background:var(--primary-light)}
+.option.correct{border-color:var(--success);background:var(--success-bg)}
+.option.wrong{border-color:#dc2626;background:#fee2e2}
+.expl{margin-top:.7rem;font-size:.9rem;color:#475569;background:#f1f5f9;border-radius:10px;padding:.6rem .9rem}
+.score-box{text-align:center;padding:1.8rem;background:#fff;border-radius:var(--radius);border:1px solid var(--border);margin-top:1.4rem;box-shadow:var(--shadow)}
+.score-box .big{font-size:2.6rem;font-weight:800;color:var(--primary)}
+.recap li{margin:.4rem 0 .4rem 1.3rem;color:#334155}
+footer{text-align:center;padding:2.2rem 1.5rem;color:var(--muted);font-size:.88rem;border-top:1px solid var(--border);background:#fff}
+.dgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:340px;margin:1rem auto;background:#94a3b8;padding:2px;border-radius:8px;touch-action:none;user-select:none;cursor:crosshair}
+.dc{aspect-ratio:1;background:#fff}
+.dc.on{background:#0f172a}
+.big-q{font-size:1.4rem;font-weight:800;text-align:center;margin:.6rem 0}
+.linkcard{display:block;text-decoration:none;color:inherit}
+.linkcard .go{color:var(--primary);font-weight:700;font-size:.88rem;margin-top:.5rem}
+.src li{margin:.35rem 0 .35rem 1.2rem;font-size:.9rem}
+.src a{color:var(--primary)}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <strong style="color:#1e3a8a">Lecție AI &amp; Computer Vision</strong>
+  <span><a href="#jocuri">🎮 Jocuri</a> &nbsp; <a href="#quiz">Quiz →</a></span>
+</div>
+
+<header class="hero">
+  <div class="hero-content">
+    <div class="badge">50 de minute • Interactiv • Fără cod</div>
+    <h1>Cum învață și cum vede<br>inteligența artificială?</h1>
+    <p>Unde o folosim, cum funcționează, de ce greșește și cum creează imagini noi</p>
+    <a href="#plan" class="btn">Hai să explorăm →</a>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- PLAN -->
+<section id="plan">
+  <div class="part">Planul lecției</div>
+  <h2>Ce vom face în 50 de minute</h2>
+  <p class="lead">Mergem de la întrebarea <strong>„ce este AI?”</strong> până la <strong>„cum creează AI o imagine care nu a existat niciodată?”</strong>. Pe drum încercăm singuri mici experimente.</p>
+  <div class="agenda">
+    <a href="#ai"><b>6 MIN</b><span>1. Ce este AI și unde o întâlnim</span></a>
+    <a href="#ml"><b>9 MIN</b><span>2. Cum învață un calculator</span></a>
+    <a href="#vedere"><b>8 MIN</b><span>3. Cum „vede” calculatorul</span></a>
+    <a href="#aplicatii"><b>4 MIN</b><span>4. AI în lumea reală</span></a>
+    <a href="#generare"><b>6 MIN</b><span>5. AI care creează</span></a>
+    <a href="#jocuri"><b>8 MIN</b><span>6. 🎮 Zona de jocuri</span></a>
+    <a href="#practica"><b>6 MIN</b><span>7. Antrenăm o AI reală</span></a>
+    <a href="#quiz"><b>3 MIN</b><span>8. Quiz final</span></a>
+  </div>
+</section>
+
+<!-- 1 -->
+<section id="ai">
+  <div class="part">Partea 1 • Începutul</div>
+  <h2><span class="num">1</span> Ce este inteligența artificială?</h2>
+  <p class="lead"><strong>Inteligența artificială (AI)</strong> este un program de calculator care poate face lucruri pentru care, de obicei, avem nevoie de inteligență umană: să recunoască o față, să înțeleagă o propoziție, să traducă, să recomande un film sau să conducă o mașină.</p>
+
+  <div class="tip">
+    <strong>Ideea principală:</strong> AI nu „înțelege” lumea ca un om. Ea găsește <strong>tipare în cantități uriașe de date</strong> și le folosește ca să facă predicții. Din acest motiv poate fi uimitoare, dar și poate greși în moduri pe care un om nu le-ar greși niciodată.
+  </div>
+
+  <h3>Ghicește: ai folosit AI azi?</h3>
+  <p>Probabil că da, de mai multe ori, fără să-ți dai seama:</p>
+  <div class="grid-3">
+    <div class="card"><div class="ico">📱</div><h4>Deblocarea telefonului</h4><p>Telefonul îți recunoaște fața sau amprenta.</p></div>
+    <div class="card"><div class="ico">🎬</div><h4>YouTube, TikTok, Netflix</h4><p>Un algoritm alege ce clipuri sau filme ți se arată.</p></div>
+    <div class="card"><div class="ico">⌨️</div><h4>Tastatura telefonului</h4><p>Ghicește următorul cuvânt și corectează greșelile.</p></div>
+    <div class="card"><div class="ico">🗺️</div><h4>Google Maps</h4><p>Prezice traficul și îți alege traseul cel mai rapid.</p></div>
+    <div class="card"><div class="ico">📧</div><h4>Filtrul de spam</h4><p>Decide ce e mesaj normal și ce e înșelătorie.</p></div>
+    <div class="card"><div class="ico">🌐</div><h4>Google Translate</h4><p>Traduce texte și poze în zeci de limbi.</p></div>
+  </div>
+
+  <h3>AI îngustă vs. AI generală</h3>
+  <div class="grid-2">
+    <div class="card" style="border-top:4px solid var(--primary)">
+      <h4>🎯 AI îngustă (cea pe care o avem azi)</h4>
+      <p>Foarte bună la <strong>o singură categorie de sarcini</strong>. Un program care recunoaște pisici nu poate juca șah. Un program care joacă șah nu poate traduce.</p>
+    </div>
+    <div class="card" style="border-top:4px solid #94a3b8">
+      <h4>🌍 AI generală (încă doar în filme)</h4>
+      <p>O inteligență care ar putea învăța orice, ca un om. Nu există încă și oamenii de știință nu sunt de acord dacă și când va exista.</p>
+    </div>
+  </div>
+
+  <div class="curiosity"><div class="emoji">🤔</div><div><strong>Gândește AI ca un om?</strong><br>Nu. Ea calculează probabilități pe baza datelor văzute în antrenare. Nu are dorințe, emoții sau bun-simț, oricât de natural ar părea uneori răspunsul.</div></div>
+</section>
+
+<!-- 2 -->
+<section id="ml">
+  <div class="part">Partea 2 • Cum învață</div>
+  <h2><span class="num">2</span> AI, Machine Learning, Deep Learning: ce diferență e?</h2>
+  <p>Cele trei nume apar mereu împreună, dar nu înseamnă același lucru. Sunt ca niște păpuși rusești: una cuprinde pe cealaltă.</p>
+
+  <div class="nested">
+    <div class="n1">AI: orice program „inteligent”</div>
+    <div class="n2">Machine Learning: învață din exemple</div>
+    <div class="n3">Deep Learning: rețele neuronale</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="border-top:4px solid #64748b"><h4>🧠 AI</h4><p>Termenul general. Include și programe vechi cu reguli scrise de oameni (ex.: un joc în care calculatorul alege mutări după reguli fixe).</p></div>
+    <div class="card" style="border-top:4px solid var(--primary)"><h4>📚 Machine Learning</h4><p>Nimeni nu scrie regulile. Programul le <strong>descoperă singur</strong> din mii de exemple.</p></div>
+    <div class="card" style="border-top:4px solid var(--accent)"><h4>🧬 Deep Learning</h4><p>Machine Learning făcut cu rețele neuronale cu <strong>multe straturi</strong>. Din el vin recunoașterea imaginilor, ChatGPT și generatoarele de imagini.</p></div>
+  </div>
+
+  <h3>De ce avem nevoie de Machine Learning?</h3>
+  <p>Încearcă să scrii reguli care să recunoască orice pisică din orice poză: „are urechi ascuțite… dar unele sunt îndoite; are blană… dar unele nu au; are mustăți… dar uneori nu se văd…”. Sunt prea multe excepții. Soluția: în loc să scriem noi regulile, <strong>arătăm exemple</strong>.</p>
+
+  <div class="flow-box">
+    <h4>Programare clasică</h4>
+    <div class="flow"><div class="flow-item">Reguli scrise de om</div><span class="flow-arrow">+</span><div class="flow-item">Date</div><span class="flow-arrow">→</span><div class="flow-item">Program</div><span class="flow-arrow">→</span><div class="flow-item">Răspuns</div></div>
+    <p style="font-size:.88rem;margin-top:.4rem">Merge perfect când regulile sunt simple (ex.: calculul unei note medii).</p>
+  </div>
+  <div class="flow-box">
+    <h4>Machine Learning</h4>
+    <div class="flow"><div class="flow-item blue">Exemple</div><span class="flow-arrow">+</span><div class="flow-item blue">Răspunsuri corecte</div><span class="flow-arrow">→</span><div class="flow-item">Antrenare</div><span class="flow-arrow">→</span><div class="flow-item green">Reguli descoperite de calculator</div></div>
+    <p style="font-size:.88rem;margin-top:.4rem">Merge când regulile sunt prea complicate ca să le scriem noi.</p>
+  </div>
+
+  <h3>Cele 4 etape ale antrenării</h3>
+  <ol class="steps">
+    <li><strong>Adunăm date:</strong> mii de poze cu pisici și câini, cât mai variate (zi/noapte, rase diferite, unghiuri diferite).</li>
+    <li><strong>Etichetăm:</strong> fiecare poză primește răspunsul corect („pisică” sau „câine”). Oamenii fac asta, iar ea este adesea cea mai scumpă parte.</li>
+    <li><strong>Antrenăm:</strong> modelul ghicește, apoi i se spune cât de greșit a fost și își ajustează singur „butoanele” interne. Repetă de milioane de ori: ghicește → greșește → se corectează → greșește mai puțin.</li>
+    <li><strong>Testăm pe poze noi:</strong> verificăm dacă a învățat tiparul sau doar a memorat pozele. Asta se numește <strong>generalizare</strong>.</li>
+  </ol>
+
+  <div class="curiosity"><div class="emoji">🎓</div><div><strong>Analogie:</strong> e ca la un elev care se pregătește pentru teză. Rezolvă exerciții (antrenare), vede unde a greșit și corectează. Teza cu probleme noi este testul: dacă a înțeles, rezolvă și probleme pe care nu le-a mai văzut.</div></div>
+
+  <div class="lab">
+    <h3>🧪 Experiment: ghicește ca un AI (metoda „vecinilor”)</h3>
+    <p class="hint">Cercurile 🟠 sunt pisici, cele 🔵 sunt câini cunoscuți (datele de antrenare). <strong>Fă click oriunde</strong> pe grafic ca să adaugi un animal nou și vezi cum decide AI-ul, uitându-se la cei 5 vecini cei mai apropiați.</p>
+    <svg id="plot" class="plot" viewBox="0 0 560 340"></svg>
+    <div id="knnResult" style="max-width:420px;margin:.5rem auto"></div>
+    <div class="toggle"><button class="btn btn-primary btn-small" onclick="placeChihuahua()">🐕 Pune un chihuahua</button><button class="btn btn-small" style="border:1px solid var(--border)" onclick="clearPoint()">Șterge</button></div>
+    <p class="hint">Observă: aproape de grupurile clare, AI-ul e sigur. La mijloc, unde grupurile se amestecă, scorul scade. Încearcă chihuahua: e un câine foarte mic, deci AI-ul care știe doar greutatea și lungimea botului îl poate confunda cu o pisică. <strong>Datele pe care le are modelul contează enorm.</strong></p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="vedere">
+  <div class="part">Partea 3 • Cum vede</div>
+  <h2><span class="num">3</span> Cum „vede” un calculator o imagine?</h2>
+  <p class="lead">Tu vezi o pisică. Calculatorul nu vede nimic: el primește <strong>un tabel uriaș de numere</strong>. Fiecare pătrățel al imaginii se numește <strong>pixel</strong>, iar fiecare pixel este un număr.</p>
+
+  <div class="lab">
+    <h3>🔢 Imagine = numere</h3>
+    <p class="hint">Aceasta este o imagine alb-negru de 8×8 pixeli. Apasă „Vezi numerele”, apoi dă click pe pătrățele ca să le schimbi. Alb = 255, negru = 0.</p>
+    <div class="toggle"><button class="btn btn-primary btn-small" onclick="setPix(false)">Vezi imaginea</button><button class="btn btn-primary btn-small" onclick="setPix(true)">Vezi numerele</button></div>
+    <div class="pix" id="pix"></div>
+  </div>
+
+  <p>Imaginile color au câte <strong>3 numere pentru fiecare pixel</strong>: cât de multă lumină <span style="color:#dc2626;font-weight:700">roșie</span>, <span style="color:#059669;font-weight:700">verde</span> și <span style="color:#2563eb;font-weight:700">albastră</span> (R, G, B), fiecare între 0 și 255. O poză de telefon are milioane de pixeli, deci zeci de milioane de numere!</p>
+
+  <div class="lab">
+    <h3>🎨 Laborator: construiește o culoare</h3>
+    <div class="rgb-controls">
+      <div class="slider-group"><label>Roșu (R)</label><input type="range" id="r" min="0" max="255" value="255"><div style="text-align:center;font-family:monospace" id="rVal">255</div></div>
+      <div class="slider-group"><label>Verde (G)</label><input type="range" id="g" min="0" max="255" value="0"><div style="text-align:center;font-family:monospace" id="gVal">0</div></div>
+      <div class="slider-group"><label>Albastru (B)</label><input type="range" id="b" min="0" max="255" value="0"><div style="text-align:center;font-family:monospace" id="bVal">0</div></div>
+      <div class="color-preview" id="preview"></div>
+    </div>
+    <div class="rgb-value" id="rgbText">RGB (255, 0, 0)</div>
+    <div class="swatches">
+      <div class="swatch" style="background:#f00" onclick="setColor(255,0,0)"></div>
+      <div class="swatch" style="background:#0f0" onclick="setColor(0,255,0)"></div>
+      <div class="swatch" style="background:#00f" onclick="setColor(0,0,255)"></div>
+      <div class="swatch" style="background:#ff0" onclick="setColor(255,255,0)"></div>
+      <div class="swatch" style="background:#f0f" onclick="setColor(255,0,255)"></div>
+      <div class="swatch" style="background:#ffa500" onclick="setColor(255,165,0)"></div>
+      <div class="swatch" style="background:#fff" onclick="setColor(255,255,255)"></div>
+      <div class="swatch" style="background:#000" onclick="setColor(0,0,0)"></div>
+    </div>
+    <p class="hint" style="margin-top:.8rem">Provocare: poți face galben pur? Dar mov? Dar culoarea pielii?</p>
+  </div>
+
+  <h3>Rețeaua neuronală: o „echipă” de mici calculatoare</h3>
+  <p>Cum transformă AI-ul acele milioane de numere în răspunsul „pisică”? Folosește o <strong>rețea neuronală</strong>, inspirată (foarte, foarte vag) de creierul uman.</p>
+
+  <svg class="net" viewBox="0 0 640 260" role="img" aria-label="Schemă simplă a unei rețele neuronale">
+    <g stroke="#cbd5e1" stroke-width="1.2">
+      <line x1="90" y1="50" x2="260" y2="40"/><line x1="90" y1="50" x2="260" y2="100"/><line x1="90" y1="50" x2="260" y2="160"/><line x1="90" y1="50" x2="260" y2="220"/>
+      <line x1="90" y1="130" x2="260" y2="40"/><line x1="90" y1="130" x2="260" y2="100"/><line x1="90" y1="130" x2="260" y2="160"/><line x1="90" y1="130" x2="260" y2="220"/>
+      <line x1="90" y1="210" x2="260" y2="40"/><line x1="90" y1="210" x2="260" y2="100"/><line x1="90" y1="210" x2="260" y2="160"/><line x1="90" y1="210" x2="260" y2="220"/>
+      <line x1="260" y1="40" x2="420" y2="70"/><line x1="260" y1="40" x2="420" y2="130"/><line x1="260" y1="40" x2="420" y2="190"/>
+      <line x1="260" y1="100" x2="420" y2="70"/><line x1="260" y1="100" x2="420" y2="130"/><line x1="260" y1="100" x2="420" y2="190"/>
+      <line x1="260" y1="160" x2="420" y2="70"/><line x1="260" y1="160" x2="420" y2="130"/><line x1="260" y1="160" x2="420" y2="190"/>
+      <line x1="260" y1="220" x2="420" y2="70"/><line x1="260" y1="220" x2="420" y2="130"/><line x1="260" y1="220" x2="420" y2="190"/>
+      <line x1="420" y1="70" x2="560" y2="90"/><line x1="420" y1="70" x2="560" y2="170"/>
+      <line x1="420" y1="130" x2="560" y2="90"/><line x1="420" y1="130" x2="560" y2="170"/>
+      <line x1="420" y1="190" x2="560" y2="90"/><line x1="420" y1="190" x2="560" y2="170"/>
+    </g>
+    <g fill="#dbeafe" stroke="#2563eb" stroke-width="2"><circle cx="90" cy="50" r="16"/><circle cx="90" cy="130" r="16"/><circle cx="90" cy="210" r="16"/></g>
+    <g fill="#ede9fe" stroke="#7c3aed" stroke-width="2"><circle cx="260" cy="40" r="16"/><circle cx="260" cy="100" r="16"/><circle cx="260" cy="160" r="16"/><circle cx="260" cy="220" r="16"/><circle cx="420" cy="70" r="16"/><circle cx="420" cy="130" r="16"/><circle cx="420" cy="190" r="16"/></g>
+    <g fill="#d1fae5" stroke="#059669" stroke-width="2"><circle cx="560" cy="90" r="18"/><circle cx="560" cy="170" r="18"/></g>
+    <g font-family="Inter,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#334155">
+      <text x="90" y="250">Pixeli (numere)</text><text x="340" y="250">Straturi ascunse</text><text x="560" y="250">Răspuns</text>
+      <text x="560" y="60" fill="#065f46">pisică 91%</text><text x="560" y="205" fill="#065f46">câine 9%</text>
+    </g>
+  </svg>
+
+  <p>Fiecare cerc („neuron”) este doar un mic calcul: primește numere, le însumează după niște „greutăți” (cât de important e fiecare număr) și trimite mai departe un rezultat. Un singur neuron nu face nimic deosebit, dar <strong>milioane de neuroni în mai multe straturi</strong> pot recunoaște o față. În timpul antrenării, ceea ce se ajustează sunt tocmai aceste greutăți.</p>
+
+  <h3>Ce vede fiecare strat?</h3>
+  <div class="level"><div class="e">📏</div><div><strong>Primele straturi: detalii simple</strong><br><span style="color:var(--muted)">Linii, margini, colțuri, pete de culoare</span></div></div>
+  <div class="level-arrow">↓</div>
+  <div class="level"><div class="e">👁️</div><div><strong>Straturile din mijloc: părți</strong><br><span style="color:var(--muted)">Ochi, urechi, blană, roți, litere</span></div></div>
+  <div class="level-arrow">↓</div>
+  <div class="level"><div class="e">🐱</div><div><strong>Ultimul strat: decizia</strong><br><span style="color:var(--muted)">„Ochi + urechi ascuțite + blană + mustăți → probabil pisică”</span></div></div>
+
+  <div class="curiosity"><div class="emoji">🧩</div><div><strong>De ce se numește „deep” (adânc)?</strong> Pentru că rețeaua are multe straturi puse unul după altul. Cu cât sunt mai multe straturi, cu atât poate înțelege lucruri mai complicate. Rețelele moderne au zeci sau sute de straturi.</div></div>
+
+  <h3>Ce poate face Computer Vision?</h3>
+  <p>Domeniul care învață calculatoarele să „vadă” se numește <strong>Computer Vision</strong>. Are mai multe niveluri de dificultate:</p>
+  <table>
+    <tr><th>Sarcină</th><th>Întrebarea la care răspunde</th><th>Exemplu</th></tr>
+    <tr><td>🏷️ Clasificare</td><td>Ce este în imagine?</td><td>„Aceasta e o poză cu un câine.”</td></tr>
+    <tr><td>📦 Detectare</td><td>Ce obiecte sunt și unde?</td><td>Mașina autonomă încadrează pietoni și semafoare.</td></tr>
+    <tr><td>🎨 Segmentare</td><td>Care pixeli aparțin fiecărui obiect?</td><td>Fundalul neclar la apelurile video.</td></tr>
+    <tr><td>🙂 Recunoaștere facială</td><td>Cine este persoana?</td><td>Deblocarea telefonului.</td></tr>
+  </table>
+
+  <h3>Cum „spune” AI răspunsul?</h3>
+  <p>Nu dă un singur răspuns sigur, ci un <strong>scor de încredere</strong> pentru fiecare variantă:</p>
+  <div class="card" style="max-width:420px;margin:1rem auto">
+    <div class="conf-row"><div class="conf-label">Vulpe</div><div class="conf-bar"><div class="conf-fill" style="width:87%;background:#059669">87%</div></div></div>
+    <div class="conf-row"><div class="conf-label">Câine</div><div class="conf-bar"><div class="conf-fill" style="width:10%;background:#d97706">10%</div></div></div>
+    <div class="conf-row"><div class="conf-label">Pisică</div><div class="conf-bar"><div class="conf-fill" style="width:3%;background:#94a3b8">3%</div></div></div>
+    <p style="text-align:center;margin-top:.6rem">Alege „Vulpe”. Dar un scor mare <strong>nu garantează</strong> că are dreptate.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="aplicatii">
+  <div class="part">Partea 4 • În lumea reală</div>
+  <h2><span class="num">4</span> Unde se folosește AI și cum funcționează acolo</h2>
+  <p class="lead">Aceleași idei din lecția de până acum (date, antrenare, tipare) stau în spatele unor tehnologii foarte diferite.</p>
+
+  <h3>🔓 Recunoașterea facială (deblocarea telefonului)</h3>
+  <p>Telefonul nu „știe” cine ești. Măsoară <strong>puncte-cheie ale feței (landmark-uri)</strong>: distanța dintre ochi, lățimea nasului, conturul maxilarului, poziția pomeților. Din sute de astfel de măsurători face o „hartă numerică” a feței tale și o compară cu cea salvată la configurare.</p>
+  <div class="curiosity"><div class="emoji">🔒</div><div><strong>De ce nu e păcălit ușor?</strong> Sistemele moderne (de exemplu Face ID) proiectează puncte de lumină infraroșie și măsoară adâncimea feței. O poză plată nu are adâncime, deci e respinsă.</div></div>
+
+  <h3>🚗 Mașinile autonome</h3>
+  <div class="grid-2">
+    <div class="card"><div class="ico">📷</div><h4>Camere video</h4><p>Citesc benzi, semne și semafoare și detectează pietoni și mașini.</p></div>
+    <div class="card"><div class="ico">📡</div><h4>Radar și LiDAR</h4><p>Măsoară distanța cu unde radio sau laser, chiar și în ceață sau noaptea. Unele companii folosesc LiDAR, altele se bazează în principal pe camere.</p></div>
+    <div class="card"><div class="ico">🧠</div><h4>Rețele neuronale</h4><p>Combină toate datele și etichetează: „pieton la 12 m, se mișcă spre stânga”.</p></div>
+    <div class="card"><div class="ico">⚖️</div><h4>Decizia</h4><p>Prezice ce se va întâmpla în următoarea secundă și alege acțiunea cu riscul cel mai mic: frânează, ocolește sau continuă.</p></div>
+  </div>
+  <p style="font-size:.92rem">De ce nu sunt perfecte? Situațiile rare (un animal pe drum, un semn acoperit de zăpadă, un polițist care dirijează) apar puțin în datele de antrenare, iar acolo modelul poate greși.</p>
+
+  <h3>🌍 Alte domenii</h3>
+  <div class="grid-3">
+    <div class="card"><div class="ico">🏥</div><h4>Medicină</h4><p>Modele antrenate pe multe radiografii și analize pot semnala la timp zone suspecte, ca ajutor pentru medic.</p><div class="how"><strong>Cum:</strong> clasificare și detectare pe imagini medicale, verificate de specialiști.</div></div>
+    <div class="card"><div class="ico">🌾</div><h4>Agricultură</h4><p>Drone fotografiază culturile și AI-ul observă plantele bolnave sau lipsa apei.</p><div class="how"><strong>Cum:</strong> clasificarea frunzelor sănătoase și bolnave.</div></div>
+    <div class="card"><div class="ico">🐘</div><h4>Protecția naturii</h4><p>Camerele din pădure trimit mii de poze, iar AI-ul le sortează și numără animalele rare.</p><div class="how"><strong>Cum:</strong> detectare de animale în poze.</div></div>
+    <div class="card"><div class="ico">💳</div><h4>Bănci</h4><p>Observă plățile suspecte și opresc fraudele în câteva secunde.</p><div class="how"><strong>Cum:</strong> învață cum arată plățile obișnuite și semnalează ce iese din tipar.</div></div>
+    <div class="card"><div class="ico">🧬</div><h4>Știință</h4><p>Programul AlphaFold prezice forma proteinelor, ceea ce a ajutat la cercetarea bolilor și a primit un Premiu Nobel în 2024.</p><div class="how"><strong>Cum:</strong> a învățat din proteine cu structură cunoscută.</div></div>
+    <div class="card"><div class="ico">♿</div><h4>Accesibilitate</h4><p>Subtitrări automate pentru persoane cu probleme de auz și aplicații care descriu imaginile celor care nu văd.</p><div class="how"><strong>Cum:</strong> recunoaștere vocală și descriere de imagini.</div></div>
+  </div>
+
+  <h3>📰 Din știrile din 2026</h3>
+  <div class="grid-3">
+    <div class="card"><div class="ico">🩺</div><h4>Cancer depistat mai devreme</h4><p>Într-un studiu de validare publicat în aprilie 2026, un model dezvoltat la Mayo Clinic a semnalat cancerul de pancreas cu până la 3 ani înainte de diagnosticul obișnuit. E un rezultat de cercetare, iar medicii rămân cei care decid.</p></div>
+    <div class="card"><div class="ico">🌊</div><h4>Alertă la inundații</h4><p>Hong Kong a lansat în aprilie 2026 un sistem de alertă la inundații bazat pe AI, ca să prevadă mai bine unde și când apare pericolul.</p></div>
+    <div class="card"><div class="ico">🌶️</div><h4>Prognoze pentru culturi</h4><p>Cercetători din Texas folosesc AI ca să prevadă când apare un dăunător (tripsul) în culturile de ardei și roșii, ca fermierii să intervină la timp.</p></div>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Sursă: rezumat tomtunguz.com (mai 2026), cu trimiteri la Mayo Clinic, SCMP și AgriLife Today.</p>
+
+  <h3>⚠️ AI poate greși: de ce?</h3>
+  <p>Aproape toate greșelile vin din <strong>date</strong>. Trei cauze frecvente:</p>
+  <div class="grid-3">
+    <div class="card"><h4>1. Date prea puține sau prea asemănătoare</h4><p>Un model care a văzut doar pisici pe canapea poate avea probleme cu o pisică în copac.</p></div>
+    <div class="card"><h4>2. Învață „scurtătura” greșită</h4><p>Într-un studiu celebru, un model deosebea lupii de câinii husky după <strong>zăpada din fundal</strong>, nu după animal. Pe poze fără zăpadă greșea.</p></div>
+    <div class="card"><h4>3. Date părtinitoare</h4><p>Dacă un model de recunoaștere facială a văzut mai multe fețe dintr-un grup de oameni, va funcționa mai prost pentru ceilalți. De aceea contează cât de variate sunt datele.</p></div>
+  </div>
+  <div class="curiosity"><div class="emoji">🐶🧁</div><div><strong>Cunoscutul meme „chihuahua sau brioșă?”</strong> Un chihuahua cu blană maro și ochi negri seamănă la prima vedere cu o brioșă cu stafide. A devenit un test favorit pentru a arăta cât de greu e pentru un calculator să distingă lucruri care seamănă vizual.</div></div>
+</section>
+
+<!-- 5 -->
+<section id="generare">
+  <div class="part">Partea 5 • AI care creează</div>
+  <h2><span class="num">5</span> Cum creează AI imagini și texte noi?</h2>
+  <p class="lead">Până acum AI-ul a <strong>recunoscut</strong> lucruri. Acum vedem AI-ul <strong>generativ</strong>, care creează conținut nou: imagini (DALL·E, Midjourney, Firefly), text (ChatGPT, Claude, Gemini), muzică, video.</p>
+
+  <h3>Imagini: din zgomot, o imagine</h3>
+  <div class="tip">
+    <strong>Ideea (simplificat):</strong> modelul a fost antrenat pe milioane de imagini cu descrierea lor. Procedeul se numește <strong>difuzie</strong>: ia o poză, o acoperă treptat cu „zăpadă” de televizor (zgomot) până nu se mai vede nimic și învață cum să facă pașii înapoi. Când îi ceri ceva nou, pornește de la zgomot pur și îl curăță pas cu pas, ghidat de textul tău, până apare o imagine.
+  </div>
+  <div class="flow-box">
+    <div class="flow">
+      <div class="flow-item">Text: „pisică portocalie pe acoperiș”</div><span class="flow-arrow">→</span>
+      <div class="flow-item red">Zgomot (zăpadă TV)</div><span class="flow-arrow">→</span>
+      <div class="flow-item blue">Curățat pas cu pas</div><span class="flow-arrow">→</span>
+      <div class="flow-item green">Imagine nouă</div>
+    </div>
+  </div>
+  <p><strong>Nu caută o poză existentă și nu face colaje.</strong> A învățat statistici: cum arată blana, cum cade lumina, ce se potrivește cu cuvântul „acoperiș”. Apoi creează o imagine care nu a mai existat.</p>
+  <div class="curiosity"><div class="emoji">✨</div><div><strong>Analogie:</strong> un artist care a privit milioane de desene nu le memorează pe toate, dar știe cum arată o ureche de pisică sau cum cade lumina pe un acoperiș. Apoi poate desena o scenă nouă. Un sculptor poate vedea o statuie într-un bloc de piatră; modelul „vede” o imagine în zgomot.</div></div>
+
+  <h3>Text: un campion la ghicit următorul cuvânt</h3>
+  <p>Modelele de limbaj (ChatGPT, Claude etc.) sunt antrenate pe cantități uriașe de text ca să prezică <strong>ce cuvânt urmează</strong>. Încearcă:</p>
+  <div class="lab">
+    <h3>✍️ Experiment: prezice următorul cuvânt</h3>
+    <p style="text-align:center;font-size:1.15rem;font-weight:600">„Ieri, după școală, am mâncat o <span id="nextWord" style="color:var(--primary);border-bottom:2px dashed var(--primary);padding:0 .5rem">…</span>”</p>
+    <div id="wordBars" style="max-width:420px;margin:1rem auto"></div>
+    <div class="toggle"><button class="btn btn-primary btn-small" onclick="pickWord()">🎲 Alege un cuvânt</button></div>
+    <p class="hint">Modelul nu alege mereu cel mai probabil cuvânt, de aceea la aceeași întrebare poți primi răspunsuri diferite. Repetând acest pas, cuvânt după cuvânt, apar propoziții și texte întregi.</p>
+  </div>
+  <div class="warn"><div style="font-size:1.6rem">🚨</div><div><strong>Atenție: halucinații!</strong> Fiindcă prezice cuvinte plauzibile, nu verifică faptele. Uneori inventează cu mare siguranță date, nume sau surse care nu există. Verifică întotdeauna informațiile importante în surse de încredere.</div></div>
+
+  <h3>Responsabilitate: deepfake și drepturi</h3>
+  <ul class="recap">
+    <li><strong>Deepfake:</strong> poze, audio și video false, dar foarte convingătoare. Nu crede tot ce vezi; verifică sursa.</li>
+    <li><strong>Respect:</strong> nu crea și nu distribui imagini false cu colegi sau profesori. Poate răni oameni și poate avea consecințe grave.</li>
+    <li><strong>Date personale:</strong> nu încărca poze sau informații private în instrumente AI.</li>
+    <li><strong>Teme:</strong> AI poate ajuta la învățat, dar nu învață în locul tău. Respectă regulile școlii.</li>
+  </ul>
+
+  <h3>Instrumente pe care le poți încerca</h3>
+  <div class="grid-3">
+    <div class="card"><div class="ico">🎨</div><h4>Canva Magic Studio</h4><p>Generare și editare ușoară.</p></div>
+    <div class="card"><div class="ico">🖼️</div><h4>Microsoft Designer</h4><p>Text → imagine.</p></div>
+    <div class="card"><div class="ico">🪄</div><h4>Adobe Firefly</h4><p>Generare și editare de imagini.</p></div>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Oferta și condițiile (gratuit/plătit, vârsta minimă) se schimbă des; verifică înainte de a le folosi la clasă.</p>
+</section>
+
+<!-- JOCURI -->
+<section id="jocuri">
+  <div class="part">Partea 6 • Jucăm și învățăm</div>
+  <h2><span class="num">6</span> 🎮 Zona de jocuri</h2>
+  <p class="lead">Acum încercăm pe pielea noastră ce am învățat. Primele trei jocuri merg direct aici, în pagină. Apoi urmează jocuri online făcute de Google, Stanford și MIT.</p>
+
+  <div class="lab">
+    <h3>✏️ Joc 1: Desenează, AI-ul ghicește</h3>
+    <p class="hint">Desenează pe grila 10×10 una dintre formele: <strong>cerc, pătrat, X, plus sau triunghi</strong>. Ține apăsat și trage. AI-ul compară pixelii tăi cu ce știe.</p>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="toggle"><button class="btn btn-primary btn-small" onclick="clearDraw()">🧹 Șterge</button></div>
+    <div id="drawResult" style="max-width:420px;margin:.6rem auto"></div>
+    <p class="hint"><strong>Provocare:</strong> desenează o formă „între” două (ex.: un cerc cu colțuri) și vezi cum se împarte încrederea. Poți păcăli AI-ul? Ce nu știe el? (Doar 5 forme!)</p>
+  </div>
+
+  <div class="lab">
+    <h3>🤖 Joc 2: AI sau nu AI?</h3>
+    <p class="hint">Un lucru e <strong>AI</strong> dacă a învățat din date. E „Nu AI” dacă urmează reguli simple scrise de om. Decide rapid!</p>
+    <div id="gameSort"></div>
+  </div>
+
+  <div class="lab">
+    <h3>🔍 Joc 3: Detectivul de greșeli</h3>
+    <p class="hint">Un AI a greșit. Tu descoperi de ce.</p>
+    <div id="gameBug"></div>
+  </div>
+
+  <h3>🕵️ Joc 4: Detectivul de imagini (real sau generat de AI?)</h3>
+  <p>Imaginile generate de AI devin tot mai bune. Un studiu pe baza quiz-ului „Real or Not” al Microsoft a arătat că oamenii sunt doar puțin mai buni decât la aruncarea unei monede. De aceea e important să știm ce indicii să căutăm. Atenție: sunt <strong>indicii, nu garanții</strong>, pentru că și generatoarele se îmbunătățesc.</p>
+  <div class="grid-3">
+    <div class="card"><div class="ico">🖐️</div><h4>Mâini și degete</h4><p>Degete în plus, îmbinate sau deformate.</p></div>
+    <div class="card"><div class="ico">🔤</div><h4>Texte ciudate</h4><p>Litere inventate sau cuvinte care nu se pot citi pe panouri și etichete.</p></div>
+    <div class="card"><div class="ico">🧈</div><h4>Textură „cerată”</h4><p>Piele sau mâncare prea netedă, prea perfectă, ca de plastic.</p></div>
+    <div class="card"><div class="ico">🎨</div><h4>Culori prea vii</h4><p>Saturație exagerată, aspect de „poză de poster”.</p></div>
+    <div class="card"><div class="ico">💡</div><h4>Lumini și reflexii</h4><p>Umbre sau reflexii care nu se potrivesc cu sursa de lumină.</p></div>
+    <div class="card"><div class="ico">🛒</div><h4>Detalii care nu se leagă</h4><p>Cărucioare strâmbe, linii de drum care se întrerup, fețe ciudate în mulțime.</p></div>
+  </div>
+  <div class="tip"><strong>Joacă acum:</strong> încearcă quiz-urile gratuite de mai jos (pe telefon sau pe proiector) și votați în clasă înainte de răspuns. Cine are cele mai multe răspunsuri corecte?</div>
+
+  <h3>🌐 Jocuri online gata de folosit</h3>
+  <div class="grid-2">
+    <a class="card linkcard" href="https://quickdraw.withgoogle.com/" target="_blank" rel="noopener"><div class="ico">🎨</div><h4>Quick, Draw! (Google)</h4><p>Ai 20 de secunde ca să desenezi, iar o rețea neuronală încearcă să ghicească ce desenezi. Un joc are 6 runde. Jocul se uită și la <em>cum</em> desenezi, nu doar la rezultat. Desenele jucătorilor au format un set de date de 50 de milioane de desene, deschis public pentru cercetare.</p><div class="go">Joacă →</div></a>
+    <a class="card linkcard" href="https://research.google/ai-quests/intl/en_us/about" target="_blank" rel="noopener"><div class="ico">🧭</div><h4>AI Quests (Google Research + Stanford)</h4><p>Joc gratuit, fără cod, pentru elevi de 11–14 ani. Aduni date, construiești modele și vezi cum alegerile tale influențează AI-ul. Are și resurse pentru profesori.</p><div class="go">Deschide →</div></a>
+    <a class="card linkcard" href="https://deepfake-demo.aisec.fraunhofer.de/spot_the_image_deepfake" target="_blank" rel="noopener"><div class="ico">🕵️</div><h4>Real sau generat? (Fraunhofer)</h4><p>Ți se arată o imagine și decizi dacă e o fotografie reală sau generată de AI.</p><div class="go">Joacă →</div></a>
+    <a class="card linkcard" href="https://elearn.eb.com/real-vs-ai-images/" target="_blank" rel="noopener"><div class="ico">📚</div><h4>Real vs AI Images (Britannica)</h4><p>Quiz cu perechi de imagini și explicații pentru fiecare răspuns.</p><div class="go">Joacă →</div></a>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Site-urile externe pot fi în engleză și pot fi modificate de autori; verifică-le înainte de oră.</p>
+
+  <h3>🧑‍🤝‍🧑 Joc fără calculator: „Votăm cuvântul următor” (idee de la MIT)</h3>
+  <ol class="steps">
+    <li>Scrii pe tablă începutul unei propoziții: <em>„A fost odată un…”</em></li>
+    <li>La fiecare pas, 3–4 elevi propun un cuvânt, iar clasa <strong>votează</strong> cu mâna. Cuvântul cu cele mai multe voturi intră în propoziție.</li>
+    <li>Repetați 8–10 cuvinte. Citiți rezultatul.</li>
+    <li><strong>Discuție:</strong> exact așa funcționează un model de limbaj, dar la scară uriașă: pentru fiecare cuvânt „votează” miliarde de exemple văzute la antrenare. De aceea poate suna convingător fără să „știe” ce spune.</li>
+  </ol>
+
+  <h3>📎 Surse folosite</h3>
+  <ul class="src">
+    <li><a href="https://en.wikipedia.org/wiki/Quick,_Draw!" target="_blank" rel="noopener">Quick, Draw! (Wikipedia)</a> • <a href="https://www.bustle.com/articles/196717-how-does-google-quick-draw-work-this-game-makes-learning-about-artificial-intelligence-fun" target="_blank" rel="noopener">Bustle</a></li>
+    <li><a href="https://news.stanford.edu/stories/2025/09/stanford-google-ai-quests-educational-game" target="_blank" rel="noopener">Stanford: AI Quests</a></li>
+    <li><a href="https://plix.mit.edu/activities/activity-guides/llm-algorithm-arcade" target="_blank" rel="noopener">MIT PLIX: LLM Algorithm Arcade</a></li>
+    <li><a href="https://www.windowscentral.com/artificial-intelligence/only-slightly-better-than-a-coin-flip-most-people-can-be-fooled-by-ai-images-think-you-can-do-better" target="_blank" rel="noopener">Windows Central: oamenii și imaginile AI</a> • <a href="https://partnershiponai.org/giving-thanks-or-pranks-test-your-ai-spotting-skills-with-this-fun-quiz/" target="_blank" rel="noopener">Partnership on AI</a></li>
+    <li><a href="https://tomtunguz.com/what-ai-did-in-the-last-two-weeks/" target="_blank" rel="noopener">Tomasz Tunguz: știri AI, aprilie 2026</a></li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="practica">
+  <div class="part">Partea 7 • Acum e rândul vostru</div>
+  <h2><span class="num">7</span> Antrenăm o AI reală</h2>
+
+  <h3>Joc: „Noi suntem AI-ul” (fără calculator)</h3>
+  <ol class="steps">
+    <li><strong>Antrenare (2 min):</strong> afișezi 6 desene: 3 etichetate „Zargo” și 3 „Plip” (le inventezi tu, ex.: Zargo = forme rotunde cu puncte, Plip = forme cu colțuri).</li>
+    <li><strong>Predicție (2 min):</strong> arăți 3 desene noi, iar elevii le clasifică și spun ce regulă au observat.</li>
+    <li><strong>Discuție (1 min):</strong> „Ce ați făcut?” Au folosit date, etichete, tipare și predicție, exact ca AI-ul. Apoi arată un desen ciudat: au greșit unii? De ce?</li>
+  </ol>
+
+  <h3>Antrenăm o AI reală: Google Teachable Machine</h3>
+  <p>Instrument gratuit, direct în browser, fără cod. Folosește camera calculatorului.</p>
+  <div style="text-align:center;margin:1.2rem 0"><a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener" class="btn btn-primary">Deschide Teachable Machine →</a></div>
+  <ol class="steps">
+    <li>Alege <strong>Image Project → Standard image model</strong>.</li>
+    <li>Creează 3 clase: <em>pix</em>, <em>caiet</em>, <em>sticlă</em>. Pentru fiecare, fă 30–50 de poze din unghiuri diferite.</li>
+    <li>Apasă <strong>Train Model</strong> și așteaptă puțin.</li>
+    <li>Testează în fereastra de previzualizare. Încearcă să <strong>păcălești</strong> modelul: un obiect nou, lumină slabă, mâna în fața obiectului.</li>
+  </ol>
+  <div class="tip"><strong>Discuție după:</strong> Când a mers bine? Când a greșit? Ce s-a schimbat când ai făcut poze mai variate? Ai observat că și aici contează datele?</div>
+
+  <h3>Bonus: imagine absurdă cu AI generativ</h3>
+  <p>Cere unui generator de imagini: <em>„un pix care zboară pe o sticlă de apă ca pe o rachetă”</em>. Întrebare: cum poate AI-ul să creeze ceva ce n-a văzut niciodată exact așa?</p>
+</section>
+
+<!-- RECAP -->
+<section id="recap">
+  <div class="part">Recapitulare</div>
+  <h2>Ce să reții</h2>
+  <div class="card" style="box-shadow:var(--shadow-lg)">
+    <ul class="recap">
+      <li><strong>AI</strong> = programe care fac sarcini „inteligente”. Cea de azi este <strong>îngustă</strong>: bună la o singură sarcină.</li>
+      <li><strong>Machine Learning</strong> = învață din exemple, nu din reguli scrise de om. <strong>Deep Learning</strong> = ML cu rețele neuronale cu multe straturi.</li>
+      <li>Calculatorul vede <strong>numere (pixeli)</strong>, iar rețeaua învață margini → părți → obiecte.</li>
+      <li>AI răspunde cu <strong>probabilități</strong> și poate greși, mai ales când datele de antrenare sunt puține, părtinitoare sau înșelătoare.</li>
+      <li>AI generativă <strong>creează</strong> conținut nou pe baza tiparelor învățate: imagini din zgomot, text prin prezicerea cuvântului următor.</li>
+      <li>Folosește AI cu <strong>spirit critic</strong>: verifică, respectă oamenii și protejează datele personale.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="part">Testează-te</div>
+  <h2><span class="num">8</span> Quiz final</h2>
+  <div id="quizContainer"></div>
+  <div class="score-box" id="scoreBox" style="display:none">
+    <div class="big" id="scoreValue">0/10</div>
+    <p id="scoreMessage"></p>
+    <button class="btn btn-primary" onclick="restartQuiz()" style="margin-top:1rem">Reîncepe testul</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Lecție interactivă • AI • Machine Learning • Computer Vision • AI generativă</p>
+  <p style="margin-top:.35rem;font-size:.85rem">Poate fi folosită liber în clasă</p>
+</footer>
+
+<script>
+// progress bar
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+
+// RGB
+const r=document.getElementById('r'),g=document.getElementById('g'),b=document.getElementById('b');
+function updateColor(){const rv=r.value,gv=g.value,bv=b.value;document.getElementById('preview').style.background=`rgb(${rv},${gv},${bv})`;document.getElementById('rgbText').textContent=`RGB (${rv}, ${gv}, ${bv})`;document.getElementById('rVal').textContent=rv;document.getElementById('gVal').textContent=gv;document.getElementById('bVal').textContent=bv}
+r.oninput=g.oninput=b.oninput=updateColor;updateColor();
+function setColor(a,c,d){r.value=a;g.value=c;b.value=d;updateColor()}
+
+// Pixel grid
+const smiley=["00111100","01000010","10100101","10000001","10100101","10011001","01000010","00111100"];
+let pixels=smiley.join('').split('').map(Number);
+function renderPix(){const el=document.getElementById('pix');el.innerHTML='';pixels.forEach((v,i)=>{const bt=document.createElement('button');bt.className=v?'on':'off';bt.textContent=v?'0':'255';bt.onclick=()=>{pixels[i]=pixels[i]?0:1;renderPix()};el.appendChild(bt)})}
+function setPix(n){document.getElementById('pix').classList.toggle('nums',n)}
+renderPix();setPix(false);
+
+// kNN demo
+const cats=[[3,3],[4,3.5],[4.5,2.8],[5,4],[3.5,4.2],[6,4.5],[5.5,3.2],[7,5]];
+const dogs=[[8,5.5],[10,6],[15,7],[20,8],[25,9],[30,10],[6,5.7],[12,7.5],[5,6],[35,10.5],[9,6.8]];
+const pts=[...cats.map(p=>({x:p[0],y:p[1],c:'pisică'})),...dogs.map(p=>({x:p[0],y:p[1],c:'câine'}))];
+const MX=40,MY=12,L=50,B=300,W=480,H=260;
+const px=x=>L+x/MX*W, py=y=>B-y/MY*H;
+const plot=document.getElementById('plot');
+let userPt=null;
+function drawPlot(){
+  let s=`<line x1="${L}" y1="${B}" x2="${L+W}" y2="${B}" stroke="#94a3b8"/><line x1="${L}" y1="${B}" x2="${L}" y2="${B-H}" stroke="#94a3b8"/>`;
+  s+=`<text x="${L+W/2}" y="334" text-anchor="middle" font-size="12" fill="#475569" font-family="Inter">Greutate (kg) →</text>`;
+  s+=`<text x="14" y="${B-H/2}" text-anchor="middle" font-size="12" fill="#475569" font-family="Inter" transform="rotate(-90 14 ${B-H/2})">Lungimea botului (cm) →</text>`;
+  if(userPt){userPt.nb.forEach(p=>{s+=`<line x1="${px(userPt.x)}" y1="${py(userPt.y)}" x2="${px(p.x)}" y2="${py(p.y)}" stroke="#0f172a" stroke-dasharray="4 3" stroke-width="1.5"/>`})}
+  pts.forEach(p=>{s+=`<circle cx="${px(p.x)}" cy="${py(p.y)}" r="7" fill="${p.c==='pisică'?'#f97316':'#2563eb'}" stroke="#fff" stroke-width="1.5"/>`});
+  if(userPt){s+=`<circle cx="${px(userPt.x)}" cy="${py(userPt.y)}" r="9" fill="#fff" stroke="#0f172a" stroke-width="3"/><text x="${px(userPt.x)}" y="${py(userPt.y)-14}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a" font-family="Inter">Nou</text>`}
+  plot.innerHTML=s;
+}
+function classify(x,y){
+  const nb=pts.map(p=>({...p,d:Math.hypot((p.x-x)/MX,(p.y-y)/MY)})).sort((a,c)=>a.d-c.d).slice(0,5);
+  const pi=nb.filter(p=>p.c==='pisică').length;
+  userPt={x,y,nb};
+  const pc=pi/5*100,dc=100-pc;
+  document.getElementById('knnResult').innerHTML=
+   `<div class="conf-row"><div class="conf-label">Pisică</div><div class="conf-bar"><div class="conf-fill" style="width:${pc}%;background:#f97316">${pc}%</div></div></div>
+    <div class="conf-row"><div class="conf-label">Câine</div><div class="conf-bar"><div class="conf-fill" style="width:${dc}%;background:#2563eb">${dc}%</div></div></div>
+    <p style="text-align:center;font-weight:600;margin-top:.3rem">Verdict: ${pi>2?'pisică 🐱':'câine 🐶'} (din cei 5 vecini, ${pi} sunt pisici)</p>`;
+  drawPlot();
+}
+plot.addEventListener('click',e=>{
+  const rc=plot.getBoundingClientRect(),vx=(e.clientX-rc.left)/rc.width*560,vy=(e.clientY-rc.top)/rc.height*340;
+  const x=(vx-L)/W*MX,y=(B-vy)/H*MY;
+  if(x<0||x>MX||y<0||y>MY)return;
+  classify(x,y);
+});
+function placeChihuahua(){classify(2.5,4.4)}
+function clearPoint(){userPt=null;document.getElementById('knnResult').innerHTML='';drawPlot()}
+drawPlot();
+
+// Next word
+const words=[["pizza",35],["înghețată",25],["supă",18],["banană",12],["clătită",9],["mașină",1]];
+function renderWords(hl){
+  document.getElementById('wordBars').innerHTML=words.map(([w,p])=>`<div class="conf-row"><div class="conf-label" style="width:90px">${w}</div><div class="conf-bar"><div class="conf-fill" style="width:${p}%;background:${w===hl?'#059669':'#7c3aed'}">${p}%</div></div></div>`).join('');
+}
+function pickWord(){
+  let t=Math.random()*100,acc=0,ch=words[0][0];
+  for(const [w,p] of words){acc+=p;if(t<acc){ch=w;break}}
+  document.getElementById('nextWord').textContent=ch;renderWords(ch);
+}
+renderWords();
+
+// ===== Joc 1: Desenează, AI-ul ghicește =====
+const N=10;let dr=new Array(N*N).fill(0),painting=false;
+function mkTpl(name){const t=new Array(N*N).fill(0);const set=(i,j)=>{if(i>=0&&i<N&&j>=0&&j<N)t[i*N+j]=1};
+  if(name==='Cerc'){for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(Math.abs(Math.hypot(i-4.5,j-4.5)-3.8)<0.7)set(i,j)}}
+  if(name==='Pătrat'){for(let k=1;k<=8;k++){set(1,k);set(8,k);set(k,1);set(k,8)}}
+  if(name==='X'){for(let k=1;k<=8;k++){set(k,k);set(k,9-k)}}
+  if(name==='Plus'){for(let k=1;k<=8;k++){set(4,k);set(5,k);set(k,4);set(k,5)}}
+  if(name==='Triunghi'){for(let i=1;i<=8;i++){const h=(i-1)/7*3.5;set(i,Math.round(4.5-h));set(i,Math.round(4.5+h))}for(let k=1;k<=8;k++)set(8,k)}
+  return t}
+function dil(t){const o=new Array(N*N).fill(0);for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(t[i*N+j])for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=i+a,y=j+b;if(x>=0&&x<N&&y>=0&&y<N)o[x*N+y]=1}}return o}
+const shapeNames=['Cerc','Pătrat','X','Plus','Triunghi'];
+const shapes=shapeNames.map(n=>{const t=mkTpl(n);return{n,t,d:dil(t),cnt:t.reduce((a,c)=>a+c,0)}});
+const dgrid=document.getElementById('dgrid');
+for(let i=0;i<N*N;i++){const c=document.createElement('div');c.className='dc';c.dataset.i=i;dgrid.appendChild(c)}
+function paintCell(el){if(el&&el.classList&&el.classList.contains('dc')){const i=+el.dataset.i;if(!dr[i]){dr[i]=1;el.classList.add('on');guess()}}}
+dgrid.addEventListener('pointerdown',e=>{painting=true;paintCell(e.target);e.preventDefault()});
+dgrid.addEventListener('pointermove',e=>{if(painting)paintCell(document.elementFromPoint(e.clientX,e.clientY))});
+window.addEventListener('pointerup',()=>painting=false);
+function clearDraw(){dr.fill(0);dgrid.querySelectorAll('.dc').forEach(c=>c.classList.remove('on'));document.getElementById('drawResult').innerHTML=''}
+function guess(){
+  const D=dr.map((v,i)=>v?i:-1).filter(i=>i>=0);const out=document.getElementById('drawResult');
+  if(D.length<5){out.innerHTML='<p class="hint">Mai desenează puțin…</p>';return}
+  const sc=shapes.map(s=>{const dd=dil(dr);const prec=D.filter(i=>s.d[i]).length/D.length;let rec=0;s.t.forEach((v,i)=>{if(v&&dd[i])rec++});rec/=s.cnt;return{n:s.n,s:Math.pow(prec*rec,3)}});
+  const sum=sc.reduce((a,c)=>a+c.s,0);
+  if(sum<1e-6){out.innerHTML='<p style="text-align:center;font-weight:600">🤷 Nu recunosc nimic din ce știu. Ai desenat altceva?</p>';return}
+  sc.forEach(c=>c.p=Math.round(c.s/sum*100));sc.sort((a,b)=>b.p-a.p);
+  const colors=['#059669','#d97706','#94a3b8','#94a3b8','#94a3b8'];
+  out.innerHTML=sc.map((c,k)=>`<div class="conf-row"><div class="conf-label" style="width:80px">${c.n}</div><div class="conf-bar"><div class="conf-fill" style="width:${Math.max(c.p,3)}%;background:${colors[k]}">${c.p}%</div></div></div>`).join('')+`<p style="text-align:center;font-weight:600;margin-top:.4rem">${sc[0].p>=60?'Cred că e: '+sc[0].n+' ✅':'Nu sunt sigur… poate '+sc[0].n+'? 🤔'}</p>`;
+}
+
+// ===== Jocuri cu întrebări (generic) =====
+function mcqGame(id,items,okTxt){
+  let i=0,score=0;const el=document.getElementById(id);
+  function show(){
+    if(i>=items.length){el.innerHTML=`<div class="big-q" style="color:var(--primary)">Scor: ${score}/${items.length}</div><p style="text-align:center">${score===items.length?'Perfect! 🏆':score>=items.length*0.6?'Foarte bine! 👏':'Mai încearcă, e doar un joc 🙂'}</p><div class="toggle"><button class="btn btn-primary btn-small" id="${id}-r">Joacă din nou</button></div>`;document.getElementById(id+'-r').onclick=()=>{i=0;score=0;show()};return}
+    const it=items[i];
+    el.innerHTML=`<div class="big-q">${it.q}</div><div class="options">${it.o.map((o,k)=>`<button class="option" data-k="${k}">${o}</button>`).join('')}</div><div class="expl" style="display:none"></div><div class="toggle" id="${id}-n"></div><p class="hint">${i+1}/${items.length} • Scor: ${score}</p>`;
+    el.querySelectorAll('.option').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k;el.querySelectorAll('.option').forEach(x=>{x.disabled=true;if(+x.dataset.k===it.c)x.classList.add('correct')});
+      if(k===it.c)score++;else b.classList.add('wrong');
+      const ex=el.querySelector('.expl');ex.style.display='block';ex.innerHTML=(k===it.c?'✅ Corect! ':'❌ Nu chiar. ')+it.e;
+      const nb=document.createElement('button');nb.className='btn btn-primary btn-small';nb.textContent=i+1<items.length?'Următoarea →':'Vezi scorul';nb.onclick=()=>{i++;show()};document.getElementById(id+'-n').appendChild(nb);
+    });
+  }
+  show();
+}
+mcqGame('gameSort',[
+  {q:'📧 Filtrul de spam din e-mail',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:0,e:'A învățat din mii de mesaje etichetate „spam” și „normal”.'},
+  {q:'🧮 Calculatorul de buzunar',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:1,e:'Execută reguli exacte de matematică. Nu învață din exemple.'},
+  {q:'🎬 Recomandările de pe YouTube',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:0,e:'Modelul învață din ce urmărești tu și alții și prezice ce îți va plăcea.'},
+  {q:'🔦 Lanterna telefonului',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:1,e:'Apeși butonul, se aprinde. Nu e nimic de învățat.'},
+  {q:'🔓 Deblocarea cu fața',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:0,e:'Folosește o rețea neuronală antrenată pe multe fețe, apoi compară harta feței tale.'},
+  {q:'⏰ Alarma care sună la 7:00',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:1,e:'Regulă simplă: dacă ora = 7:00, sună.'},
+  {q:'🌐 Traducerea automată (Google Translate)',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:0,e:'A învățat din cantități uriașe de texte traduse.'},
+  {q:'🌡️ Termostat simplu: „dacă e sub 20°, pornește căldura”',o:['🤖 AI (învață din date)','⚙️ Nu AI (reguli simple)'],c:1,e:'Regulă fixă scrisă de om. (Unele termostate „inteligente” învață din obiceiurile tale, dar acesta nu.)'}
+]);
+mcqGame('gameBug',[
+  {q:'Un model deosebește lupii de huskyi, dar pe poze noi fără zăpadă greșește des. De ce?',o:['Lupii sunt prea mici în poze','Învățase fundalul (zăpada), nu animalul','Calculatorul s-a obosit'],c:1,e:'Dacă în datele de antrenare lupii apăreau mereu pe zăpadă, modelul a prins o scurtătură greșită.'},
+  {q:'Un AI de recunoaștere facială a văzut la antrenare mult mai multe fețe dintr-un singur grup de oameni. Ce se întâmplă?',o:['Funcționează la fel de bine pentru toți','Funcționează mai prost pentru cei pe care i-a văzut puțin','Se strică camera'],c:1,e:'Date părtinitoare duc la rezultate nedrepte. De aceea datele trebuie să fie variate.'},
+  {q:'Un AI care recunoaște pisici n-a văzut niciodată o pisică pe jumătate ascunsă după un fotoliu. Ce face?',o:['Ghicește mereu corect','Poate greși, pentru că situația nu era în date','Întreabă pe cineva'],c:1,e:'Ce nu apare (sau apare rar) în datele de antrenare e greu de recunoscut pentru model.'},
+  {q:'Un chatbot îți dă o sursă bibliografică foarte convingătoare, dar nu există. Cum se numește asta?',o:['Antrenare','Halucinație','Pixelare'],c:1,e:'Modelul prezice text plauzibil și poate inventa fapte. Verifică mereu sursele.'},
+  {q:'Un model confundă un semn STOP murdar și acoperit parțial de zăpadă cu alt semn. Cum îl putem ajuta?',o:['Interzicem semnele de circulație','Îl antrenăm și cu exemple variate: semne murdare, acoperite, pe ploaie sau noaptea','Facem pozele mai mici'],c:1,e:'Mai multe date variate înseamnă un model mai robust în situații reale.'}
+]);
+
+// Quiz
+const questions=[
+ {q:"1. Ce înseamnă AI îngustă?",o:["O inteligență care poate învăța orice, ca un om","Un program bun la o singură categorie de sarcini","Un program care ocupă puțin spațiu"],c:1,e:"Toată AI de azi este îngustă: un program pentru pisici nu joacă șah."},
+ {q:"2. Cum diferă Machine Learning de programarea clasică?",o:["Regulile sunt descoperite din exemple, nu scrise de om","Folosește doar internetul","Nu are nevoie de date"],c:0,e:"În ML dăm exemple și răspunsuri corecte, iar calculatorul găsește regulile."},
+ {q:"3. Ce relație este corectă?",o:["AI ⊂ ML ⊂ Deep Learning","Deep Learning ⊂ ML ⊂ AI","ML ⊂ AI, dar Deep Learning e separat"],c:1,e:"Deep Learning este un tip de ML, iar ML este un tip de AI."},
+ {q:"4. Ce „vede” de fapt un calculator într-o imagine?",o:["Obiecte și culori ca un om","O grilă de numere (pixeli)","Cuvinte"],c:1,e:"Fiecare pixel este un număr (sau 3 numere pentru culoare: R, G, B)."},
+ {q:"5. Ce învață primele straturi ale unei rețele neuronale?",o:["Detalii simple: linii, margini","Numele obiectelor","Cine a făcut poza"],c:0,e:"Straturile se construiesc de la detalii simple la obiecte întregi."},
+ {q:"6. Care este diferența dintre clasificare și detectare?",o:["Nu este nicio diferență","Detectarea spune și UNDE este obiectul","Clasificarea șterge imaginile"],c:1,e:"Clasificare: ce este. Detectare: ce este și unde se află."},
+ {q:"7. Un model spune „pisică 95%”. Ce înseamnă?",o:["Este sigur 100% că e pisică","Este foarte încrezător, dar poate totuși greși","Are 95 de poze cu pisici"],c:1,e:"Scorul arată încrederea modelului, nu garantează adevărul."},
+ {q:"8. De ce a confundat modelul lupii cu huskyii în studiul cu zăpada?",o:["A învățat fundalul (zăpada), nu animalul","Nu avea internet","Avea prea multe straturi"],c:0,e:"Modelele pot învăța „scurtături” greșite din date."},
+ {q:"9. Cum creează un model de difuzie o imagine nouă?",o:["Caută o poză în internet","Pornește de la zgomot și îl curăță pas cu pas, ghidat de text","Lipește bucăți din poze existente"],c:1,e:"Nu copiază: generează imaginea nouă pe baza tiparelor învățate."},
+ {q:"10. Ce este o „halucinație” la un model de limbaj?",o:["Când vede imagini","Când inventează informații false care sună convingător","Când se oprește din funcționat"],c:1,e:"Modelul prezice cuvinte plauzibile și poate inventa fapte. Verifică informațiile importante."}
+];
+let answers=new Array(questions.length).fill(null),finished=false;
+function renderQuiz(){
+  const ct=document.getElementById('quizContainer');ct.innerHTML='';
+  questions.forEach((it,qi)=>{
+    const card=document.createElement('div');card.className='quiz-card';
+    const opts=it.o.map((opt,oi)=>{
+      let cls='option';
+      if(answers[qi]===oi)cls+=' selected';
+      if(finished){if(oi===it.c)cls+=' correct';else if(answers[qi]===oi)cls+=' wrong'}
+      return `<button class="${cls}" onclick="selectAnswer(${qi},${oi})" ${finished?'disabled':''}>${opt}</button>`;
+    }).join('');
+    card.innerHTML=`<h4>${it.q}</h4><div class="options">${opts}</div>${finished?`<div class="expl">💡 ${it.e}</div>`:''}`;
+    ct.appendChild(card);
+  });
+  if(!finished){const bt=document.createElement('button');bt.className='btn btn-primary';bt.textContent='Verifică răspunsurile';bt.onclick=checkAnswers;ct.appendChild(bt)}
+}
+function selectAnswer(qi,oi){if(finished)return;answers[qi]=oi;renderQuiz()}
+function checkAnswers(){
+  if(answers.includes(null)){alert('Răspunde la toate întrebările!');return}
+  finished=true;let s=0;answers.forEach((a,i)=>{if(a===questions[i].c)s++});
+  document.getElementById('scoreBox').style.display='block';
+  document.getElementById('scoreValue').textContent=s+'/10';
+  document.getElementById('scoreMessage').textContent=s===10?'Perfect! Ai înțeles totul 🔥':s>=7?'Foarte bine! Citește explicațiile de la întrebările greșite.':'Mai încearcă: reia lecția și apoi testul.';
+  renderQuiz();document.getElementById('scoreBox').scrollIntoView({behavior:'smooth'});
+}
+function restartQuiz(){answers=new Array(questions.length).fill(null);finished=false;document.getElementById('scoreBox').style.display='none';renderQuiz()}
+renderQuiz();
+</script>
+</body>
+</html>
